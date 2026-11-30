@@ -1,0 +1,814 @@
+{
+  "stage1": {
+    "1002": {
+      "inputs": {
+        "clip_name": "qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "全局共享 CLIP",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1003": {
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "全局共享 VAE",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1004": {
+      "inputs": {
+        "text": [
+          "1150",
+          0
+        ]
+      },
+      "class_type": "CR Text",
+      "_meta": {
+        "title": "🔤 CR Text",
+        "cnr_id": "ComfyUI_Comfyroll_CustomNodes",
+        "ver": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
+      }
+    },
+    "1032": {
+      "inputs": {
+        "clip": [
+          "1002",
+          0
+        ],
+        "vae": [
+          "1003",
+          0
+        ]
+      },
+      "class_type": "Context (rgthree)",
+      "_meta": {
+        "title": "流3 输入总线",
+        "cnr_id": "rgthree-comfy",
+        "ver": "2c5342a8cb0eaecaabf61435a5f37dd594c510ba"
+      }
+    },
+    "1033": {
+      "inputs": {
+        "unet_name": "anima-turbo-v1.1.safetensors",
+        "weight_dtype": "default"
+      },
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "UNet加载器",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1034": {
+      "inputs": {
+        "string_a": "masterpiece, best quality, score_9, score_8, highres, absurdres, anime screenshot, official art, matte skin, dry skin, flat color, flat shading, cel shading, clean lineart,",
+        "string_b": [
+          "1075",
+          0
+        ],
+        "delimiter": ", "
+      },
+      "class_type": "StringConcatenate",
+      "_meta": {
+        "title": "自动拼接：官方质量词（本流）+ 全局正文",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1035": {
+      "inputs": {
+        "text": [
+          "1311",
+          0
+        ],
+        "clip": [
+          "1142",
+          1
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "正向条件（自动拼接）",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1036": {
+      "inputs": {
+        "text": "worst quality, low quality, score_1, score_2, score_3, artist name, simple background, lowres, (bad), text, error, fewer, extra, missing, worst quality, jpeg artifacts, low quality, watermark, unfinished, displeasing, oldest, early, signature, artistic error, username, scan, [abstract], english text, shiny hair, extra toes, bad feet, fused toes, missing toes, extra digits, deformed toes, glossy skin, shiny skin, oily skin, specular highlights, wet skin, plastic, 3d, cgi, render, oil painting",
+        "clip": [
+          "1032",
+          2
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "负向词（官方，本流）",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1075": {
+      "inputs": {
+        "group_mode": true,
+        "default_active": true,
+        "allow_strength_adjustment": true,
+        "toggle_trigger_words": {
+          "__value__": [
+            {
+              "text": "@BlueArchStyle",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "@BlueArchStyle",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            },
+            {
+              "text": "@footRepair",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "@footRepair",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            },
+            {
+              "text": "translucent sheer, sheer legwear, skin faintly visible through sheer fabric",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "translucent sheer",
+                  "active": true,
+                  "strength": null
+                },
+                {
+                  "text": "sheer legwear",
+                  "active": true,
+                  "strength": null
+                },
+                {
+                  "text": "skin faintly visible through sheer fabric",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            }
+          ]
+        },
+        "orinalMessage": "@BlueArchStyle, @footRepair, translucent sheer, sheer legwear, skin faintly visible through sheer fabric",
+        "trigger_groups": "[\"@BlueArchStyle\",\"@footRepair\",\"translucent sheer, sheer legwear, skin faintly visible through sheer fabric\"]",
+        "trigger_words": [
+          "1142",
+          2
+        ]
+      },
+      "class_type": "TriggerWord Toggle (LoraManager)",
+      "_meta": {
+        "title": "Lora触发词管理",
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0"
+      }
+    },
+    "1076": {
+      "inputs": {
+        "string_a": [
+          "1034",
+          0
+        ],
+        "string_b": [
+          "1004",
+          0
+        ],
+        "delimiter": ", "
+      },
+      "class_type": "StringConcatenate",
+      "_meta": {
+        "title": "触发词+质量词 → 全局正文 拼接",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1096": {
+      "inputs": {
+        "tile_size": 320,
+        "overlap": 32,
+        "cleanup": "不做任何清理",
+        "samples": [
+          "1104",
+          0
+        ],
+        "vae": [
+          "1032",
+          3
+        ]
+      },
+      "class_type": "XB_VAEDecodeTiledImage",
+      "_meta": {
+        "title": "XB-BOX - VAE分块解码·图片（原版优化）",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1100": {
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "1033",
+          0
+        ]
+      },
+      "class_type": "XB_SageAttentionAccelerator",
+      "_meta": {
+        "title": "XB-BOX - 🚀 加速模式选择",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1104": {
+      "inputs": {
+        "seed": 234008268122194,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "er_sde",
+        "scheduler": "beta",
+        "denoise": 1,
+        "cleanup": "不做任何清理",
+        "model": [
+          "1142",
+          0
+        ],
+        "positive": [
+          "1035",
+          0
+        ],
+        "negative": [
+          "1036",
+          0
+        ],
+        "latent_image": [
+          "1117",
+          0
+        ]
+      },
+      "class_type": "XB_KSampler",
+      "_meta": {
+        "title": "XB-BOX - 采样器（原版优化）",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1116": {
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "width": 720,
+        "height": 1280,
+        "batch_size": 1,
+        "strength_float": 1,
+        "strength_int": 1,
+        "multiple": 16
+      },
+      "class_type": "XB_ImageParamsMaster",
+      "_meta": {
+        "title": "XB-BOX - 🖼️ 图片参数大全",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1117": {
+      "inputs": {
+        "width": [
+          "1116",
+          0
+        ],
+        "height": [
+          "1116",
+          1
+        ],
+        "batch_size": [
+          "1116",
+          2
+        ]
+      },
+      "class_type": "EmptyLatentImage",
+      "_meta": {
+        "title": "空Latent图像",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1142": {
+      "inputs": {
+        "categories_json": "{\"categories\": [{\"id\": \"style\", \"title\": \"① 画风类（主风格）\", \"icon\": \"🎨\", \"expanded\": false, \"items\": [{\"name\": \"BlueArchiveStyleB1\", \"active\": true, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"MeMaAni V2 C\", \"active\": false, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"Luminous Anime  Anima Style C LoRAv1.1_anima_sun\", \"active\": true, \"strength\": 0.25, \"clipStrength\": 0.25}, {\"name\": \"Flat painting style\", \"active\": false, \"strength\": 0.65, \"clipStrength\": 0.65}, {\"name\": \"sketch style\", \"active\": false, \"strength\": 0.8, \"clipStrength\": 0.8}, {\"name\": \"goldenTealAnimeStyle_v1\", \"active\": false, \"strength\": 0.9, \"clipStrength\": 0.9}, {\"name\": \"ANIFR_Dreamy\", \"active\": false, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"AniFrame_Yohibi\", \"active\": false, \"strength\": 0.9, \"clipStrength\": 0.9}]}, {\"id\": \"env\", \"title\": \"② 环境类（背景与空气感）\", \"icon\": \"🌄\", \"expanded\": false, \"items\": [{\"name\": \"Worldly Anima V1\", \"active\": false, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"CoMix BGAni V1\", \"active\": false, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"Anime background art style\", \"active\": false, \"strength\": 0.4, \"clipStrength\": 0.4}]}, {\"id\": \"enhance\", \"title\": \"③ 增强效果类（细节与质感）\", \"icon\": \"✨\", \"expanded\": false, \"items\": [{\"name\": \"Detailer-AnimeBooster\", \"active\": false, \"strength\": 0.35, \"clipStrength\": 0.35}, {\"name\": \"Anima_detailer_by_Volnovik_v2\", \"active\": false, \"strength\": 0.45, \"clipStrength\": 0.45}, {\"name\": \"gpt-image-2_anima-base1_v1-1\", \"active\": false, \"strength\": 0.6, \"clipStrength\": 0.6}]}, {\"id\": \"body\", \"title\": \"④ 人体类（手脚修复）\", \"icon\": \"🦵\", \"expanded\": false, \"items\": [{\"name\": \"basic hands\", \"active\": true, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"anima_footRepair\", \"active\": false, \"strength\": 0.65, \"clipStrength\": 0.65}, {\"name\": \"anima_footRepair_v2\", \"active\": true, \"strength\": 0.65, \"clipStrength\": 0.65}]}]}",
+        "model": [
+          "1100",
+          0
+        ],
+        "clip": [
+          "1032",
+          2
+        ]
+      },
+      "class_type": "AnimaLoraCategorySelector",
+      "_meta": {
+        "title": "LoRA 分类下拉选择器（画风 / 环境 / 增强 / 人体）"
+      }
+    },
+    "1150": {
+      "inputs": {
+        "nsfw_level": "suggestive",
+        "seed": 759374635,
+        "tag_cap": "自动",
+        "base_prob": 0.65,
+        "disabled_sections": "",
+        "lock_fields": "",
+        "force_role": "",
+        "weights_json": "{\n \"fields\": {\n  \"n_canon\": 3\n },\n \"options\": {\n  \"skin_detail\": {\n   \"glistening skin\": 0,\n   \"freckles\": 0\n  },\n  \"light_fx\": {\n   \"caustics\": 0\n  },\n  \"weather\": {\n   \"lightning\": 0,\n   \"puddle\": 0\n  },\n  \"skin\": {\n   \"dark skin\": 0,\n   \"tanlines\": 0\n  },\n  \"count\": {\n   \"1girl, solo\": 3\n  },\n  \"n_canon\": {\n   \"c1\": 0,\n   \"c2\": 0,\n   \"c3\": 0,\n   \"c4\": 0,\n   \"c5\": 0,\n   \"c6\": 0,\n   \"c7\": 0,\n   \"c8\": 0,\n   \"c9\": 0,\n   \"c10\": 0,\n   \"c11\": 0,\n   \"c12\": 0,\n   \"c13\": 0,\n   \"c14\": 0,\n   \"sc_rain_street_lookback\": 0,\n   \"sc_classroom_chin_rest\": 0,\n   \"sc_rooftop_stretch\": 0,\n   \"sc_library_quiet\": 0,\n   \"sc_cafe_window_rain\": 0,\n   \"sc_shrine_walk\": 0,\n   \"sc_beach_midsummer\": 0,\n   \"sc_stairwell_up\": 0,\n   \"sc_morning_window\": 0,\n   \"sc_onsen_steam\": 0,\n   \"sc_pov_hands_selfie\": 0,\n   \"sc_train_home\": 0,\n   \"sc_snow_field_scarf\": 0,\n   \"sc_night_matsuri\": 0,\n   \"sc_night_snow_street\": 0,\n   \"sc_night_lake_moon\": 0,\n   \"sc_night_lighthouse\": 0,\n   \"sc_night_milkyway\": 0,\n   \"sc_night_aquarium\": 0,\n   \"sc_night_concert\": 0,\n   \"sc_night_ferris\": 0,\n   \"sc_night_last_train\": 0,\n   \"sc_night_izakaya\": 0,\n   \"sc_night_rooftop\": 0,\n   \"sc_night_hotel_window\": 0,\n   \"sc_pose_night_windowsill\": 0,\n   \"sc_pose_night_poolside\": 0,\n   \"sc_pose_night_bedside_lamp\": 0,\n   \"sc_pose_night_balcony_lean\": 0,\n   \"sc_pose_night_rooftop_sit\": 0,\n   \"sc_pose_night_stairs_sit\": 0,\n   \"sc_near_night_neon_face\": 0,\n   \"sc_near_night_candle_eye\": 0,\n   \"sc_near_night_moon_collar\": 0,\n   \"sc_art_night_neon_arch\": 0,\n   \"sc_art_night_moon_ladder\": 0,\n   \"sc_art_night_starfield\": 0,\n   \"sc_art_night_lantern_sea\": 0,\n   \"sc_ccc_night_hotel_window\": 0,\n   \"sc_ccc_night_car\": 0,\n   \"sc_ccc_night_tent\": 0,\n   \"sc_ccc_night_onsen\": 0,\n   \"sc_ccc_night_office\": 0,\n   \"sc_ccc_night_beach\": 0,\n   \"sc_ccc_night_livingroom\": 0,\n   \"sc_fisheye_room\": 0,\n   \"sc_dutch_alley_night\": 0,\n   \"sc_mirror_dressing\": 0,\n   \"sc_panorama_park\": 0,\n   \"sc_ccc_plain_daily\": 0,\n   \"sc_ccc_ntr_phone\": 0,\n   \"sc_ccc_ntr_window\": 0,\n   \"sc_ccc_bdsm_shibari\": 0,\n   \"sc_ccc_bdsm_gag\": 0,\n   \"sc_ccc_rbq_wall\": 0,\n   \"sc_ccc_tentacle\": 0,\n   \"sc_ccc_pet_play\": 0,\n   \"sc_ccc_coerce_wall\": 0,\n   \"sc_ccc_voyeur_cam\": 0,\n   \"sc_ccc_afterglow\": 0,\n   \"sc_ccc_hidden_sex\": 0,\n   \"sc_ccc_mating_press\": 0,\n   \"sc_ccc_dp_group\": 0,\n   \"sc_ccc_pov_crotch_self\": 0,\n   \"sc_classroom_afterschool\": 0,\n   \"sc_office_overtime\": 0,\n   \"sc_convenience_night\": 0,\n   \"sc_balcony_night\": 0,\n   \"sc_changing_room\": 0,\n   \"sc_fitting_room\": 0,\n   \"sc_elevator_ride\": 0,\n   \"sc_car_ride\": 0,\n   \"sc_flower_field\": 0,\n   \"sc_movie_theater\": 0,\n   \"sc_amusement_night\": 0,\n   \"sc_forest_fog\": 0,\n   \"sc_poolside_summer\": 0,\n   \"sc_bathroom_mirror\": 0,\n   \"sc_under_shower\": 0,\n   \"sc_ccc_missionary\": 0,\n   \"sc_ccc_doggystyle\": 0,\n   \"sc_ccc_cowgirl\": 0,\n   \"sc_ccc_stand_carry\": 0,\n   \"sc_ccc_clothed_sex\": 0,\n   \"sc_ccc_footjob\": 0,\n   \"sc_ccc_paizuri\": 0,\n   \"sc_ccc_facesitting\": 0,\n   \"sc_ccc_anal\": 0,\n   \"sc_ccc_ntr_split\": 0,\n   \"sc_ccc_bdsm_pillory\": 0,\n   \"sc_ccc_rbq_after\": 0,\n   \"sc_ccc_femdom_reverse\": 0,\n   \"sc_ccc_pov_oral\": 0,\n   \"sc_ccc_pov_cowgirl\": 0,\n   \"sc_poolside_microbikini\": 0,\n   \"sc_offshoulder_night\": 0,\n   \"sc_msb_panties_aside\": 0,\n   \"sc_msb_skirt_vacuum\": 0,\n   \"sc_msb_mirror_check\": 0,\n   \"sc_msb_bath_recline\": 0,\n   \"sc_msb_sofa_pull\": 0,\n   \"sc_msb_office_night\": 0,\n   \"sc_msb_fingers_bed\": 0,\n   \"sc_msb_dildo_ride\": 0,\n   \"sc_msb_vibrator_covers\": 0,\n   \"sc_msb_mirror_watch\": 0,\n   \"sc_msb_pov_self\": 0,\n   \"sc_msb_clothed\": 0,\n   \"sc_msb_bathtub_water\": 0,\n   \"sc_msb_shower_stand\": 0,\n   \"sc_msb_plug_rear\": 0,\n   \"sc_msb_toys_show\": 0,\n   \"sc_msb_continuous\": 0,\n   \"sc_msb_blindfold_toy\": 0,\n   \"sc_msb_mutual\": 0,\n   \"sc_msb_squirt_fingers\": 0,\n   \"sc_msb_squirt_dildo\": 0,\n   \"sc_msb_squirt_after\": 0,\n   \"sc_changing_room_peek\": 0,\n   \"sc_bedroom_sleepshirt\": 0,\n   \"sc_bath_towel\": 0,\n   \"sc_balcony_laundry\": 0,\n   \"sc_rain_wetshirt\": 0,\n   \"sc_sofa_catnap\": 0,\n   \"sc_konbini_midnight\": 0,\n   \"sc_kitchen_apron\": 0,\n   \"sc_skirt_wind\": 0,\n   \"sc_hotel_mirror\": 0,\n   \"sc_beach_volley\": 0,\n   \"sc_pool_ladder\": 0,\n   \"sc_surf_board\": 0,\n   \"sc_float_ring\": 0,\n   \"sc_shower_peek\": 0,\n   \"sc_watergun_fight\": 0,\n   \"sc_ol_overtime\": 0,\n   \"sc_maid_serving\": 0,\n   \"sc_nurse_rounds\": 0,\n   \"sc_classroom_openwin\": 0,\n   \"sc_jk_bike_ride\": 0,\n   \"sc_yoga_mat\": 0,\n   \"sc_gym_mirror\": 0,\n   \"sc_gymnastics_split\": 0,\n   \"sc_jog_rest\": 0,\n   \"sc_cam_wide_low_side\": 0,\n   \"sc_cam_med_high_kneel\": 0,\n   \"sc_cam_fisheye_squat\": 0,\n   \"sc_cam_bird_lying\": 0,\n   \"sc_cam_pov_stand\": 0,\n   \"sc_cam_low_stretch\": 0,\n   \"sc_cam_side_hairflip\": 0,\n   \"sc_cam_dutch_wall\": 0,\n   \"sc_cam_ots_lookback\": 0,\n   \"sc_cam_worm_sit\": 0,\n   \"sc_near_face_classroom\": 0,\n   \"sc_near_face_backlight\": 0,\n   \"sc_near_face_rain\": 0,\n   \"sc_near_face_mirror\": 0,\n   \"sc_near_face_lowgaze\": 0,\n   \"sc_near_face_tears\": 0,\n   \"sc_near_face_smile\": 0,\n   \"sc_near_face_bed\": 0,\n   \"sc_near_eye_single\": 0,\n   \"sc_near_eye_lash\": 0,\n   \"sc_near_lip_micro\": 0,\n   \"sc_near_lip_bite\": 0,\n   \"sc_near_collar_top\": 0,\n   \"sc_near_back_shoulder\": 0,\n   \"sc_near_towel_after\": 0,\n   \"sc_near_hand_cover\": 0,\n   \"sc_near_wet_cloth\": 0,\n   \"sc_near_shoulder_line\": 0,\n   \"sc_near_hand_lap\": 0,\n   \"sc_near_hand_lip\": 0,\n   \"sc_near_leg_thighhigh\": 0,\n   \"sc_near_leg_crossed\": 0,\n   \"sc_near_leg_kneel\": 0,\n   \"sc_near_leg_hem\": 0,\n   \"sc_near_leg_stand\": 0,\n   \"sc_near_leg_side\": 0,\n   \"sc_near_foot_bare\": 0,\n   \"sc_near_foot_sock\": 0,\n   \"sc_near_foot_heel\": 0,\n   \"sc_near_foot_curl\": 0,\n   \"sc_near_hip_back_stand\": 0,\n   \"sc_near_hip_seiza_back\": 0,\n   \"sc_near_hip_bent\": 0,\n   \"sc_near_hip_kneel_arch\": 0,\n   \"sc_near_hip_bare\": 0,\n   \"sc_near_hip_sheer\": 0,\n   \"sc_near_leg_sit_chair\": 0,\n   \"sc_near_leg_sit_floor\": 0,\n   \"sc_near_leg_bed_edge\": 0,\n   \"sc_near_leg_sofa_cross\": 0,\n   \"sc_near_leg_side_raise\": 0,\n   \"sc_near_leg_supine_reach\": 0,\n   \"sc_near_nsfw_cleavage\": 0,\n   \"sc_near_nsfw_garter\": 0,\n   \"sc_near_nsfw_tongue\": 0,\n   \"sc_near_nsfw_soles\": 0,\n   \"sc_near_nsfw_nipple\": 0,\n   \"sc_near_nsfw_panties\": 0,\n   \"sc_near_nsfw_sheer\": 0,\n   \"sc_near_nsfw_thighs\": 0,\n   \"sc_near_nsfw_allfours\": 0,\n   \"sc_near_nsfw_fellatio\": 0,\n   \"sc_near_nsfw_cunnilingus\": 0,\n   \"sc_near_nsfw_cum\": 0,\n   \"sc_near_nsfw_breast_massage\": 0,\n   \"sc_near_nsfw_nipple_suck\": 0,\n   \"sc_near_nsfw_breast_suck\": 0,\n   \"sc_near_nsfw_lactation\": 0,\n   \"sc_near_soft_breast_massage\": 0,\n   \"sc_near_soft_breast_hug\": 0,\n   \"sc_pose_seiza_front\": 0,\n   \"sc_pose_seiza_side\": 0,\n   \"sc_pose_seiza_lookback\": 0,\n   \"sc_pose_seiza_bow\": 0,\n   \"sc_pose_wariza\": 0,\n   \"sc_pose_indian\": 0,\n   \"sc_pose_on_floor\": 0,\n   \"sc_pose_one_knee\": 0,\n   \"sc_pose_kneeling_back\": 0,\n   \"sc_pose_all_fours\": 0,\n   \"sc_pose_squat\": 0,\n   \"sc_pose_crossed_ankles\": 0,\n   \"sc_pose_fetal\": 0,\n   \"sc_pose_one_leg_stand\": 0,\n   \"sc_pose_apartment_seiza\": 0,\n   \"sc_pose_shrine_kneel\": 0,\n   \"sc_pose_bed_kneel\": 0,\n   \"sc_pose_library_floor\": 0,\n   \"sc_pose_flowerfield_seiza\": 0,\n   \"sc_pose_poolside_kneel\": 0,\n   \"sc_pose_stage_one_knee\": 0,\n   \"sc_pose_rooftop_squat\": 0,\n   \"sc_pose_onsen_seiza\": 0,\n   \"sc_pose_classroom_sit\": 0,\n   \"sc_pose_standing_split\": 0,\n   \"sc_pose_standing_split_front\": 0,\n   \"sc_pose_standing_split_back\": 0,\n   \"sc_pose_against_wall\": 0,\n   \"sc_pose_contrapposto\": 0,\n   \"sc_pose_hands_on_knees\": 0,\n   \"sc_pose_head_rest\": 0,\n   \"sc_pose_legs_apart\": 0,\n   \"sc_pose_lying_prone\": 0,\n   \"sc_pose_bed_on_back\": 0,\n   \"sc_pose_tiptoes_stretch\": 0,\n   \"sc_pose_hug_knees\": 0,\n   \"sc_ccc_pov_self_body\": 0,\n   \"sc_wide_hill_sunset\": 0,\n   \"sc_wide_lake_mist\": 0,\n   \"sc_wide_bridge_night\": 0,\n   \"sc_wide_beach_dusk\": 0,\n   \"sc_wide_forest_path\": 0,\n   \"sc_wide_rain_street\": 0,\n   \"sc_wide_lighthouse\": 0,\n   \"sc_wide_ruins_beam\": 0,\n   \"sc_wide_snow_field\": 0,\n   \"sc_wide_flower_wind\": 0,\n   \"sc_wide_rooftop_twilight\": 0,\n   \"sc_wide_shrine_sakura\": 0,\n   \"sc_wide_mountain_lookback\": 0,\n   \"sc_wide_alley_lookback\": 0,\n   \"sc_wide_crosswalk_lookback\": 0,\n   \"sc_wide_river_lookback\": 0,\n   \"sc_les_sm_suspension_pair\": 0,\n   \"sc_les_sm_suspension_twine\": 0,\n   \"sc_les_sm_chair_machine\": 0,\n   \"sc_les_sm_wax_bound\": 0,\n   \"sc_les_sm_mutual_rope\": 0,\n   \"sc_les_sm_backtoback\": 0,\n   \"sc_les_sm_pet_leash\": 0,\n   \"sc_les_sm_collar_hold\": 0,\n   \"sc_les_sm_enema_bound\": 0,\n   \"sc_les_sm_clamp_pull\": 0,\n   \"sc_les_sm_anal_beads\": 0,\n   \"sc_les_sm_wooden_horse\": 0,\n   \"sc_les_sm_chastity_key\": 0,\n   \"sc_les_sm_clamp_weight\": 0,\n   \"sc_pose_skirt_lift_disdain\": 0,\n   \"sc_pose_sole_stomp_disdain\": 0,\n   \"sc_sock_office_elevator\": 0,\n   \"sc_sock_class_desk\": 0,\n   \"sc_sock_cafe_crossed\": 0,\n   \"sc_sock_home_sofa\": 0,\n   \"sc_sock_change_legup\": 0,\n   \"sc_sock_library_tiptoe\": 0,\n   \"sc_sock_stair_torn\": 0,\n   \"sc_sock_rain_wet\": 0,\n   \"sc_sock_hallway_nopanty\": 0,\n   \"sc_sock_shibari_room\": 0,\n   \"sc_pose_wind_hold_skirt\": 0,\n   \"sc_pose_seiza_rear_low\": 0,\n   \"sc_duo_hand_in_hand\": 0,\n   \"sc_duo_back_hug\": 0,\n   \"sc_duo_selfie\": 0,\n   \"sc_duo_lap_pillow\": 0,\n   \"sc_duo_feeding\": 0,\n   \"sc_duo_hair_braid\": 0,\n   \"sc_sakura_street_lookback\": 0,\n   \"sc_wedding_bouquet_wait\": 0,\n   \"sc_msb_suspension_dildo\": 0,\n   \"sc_art_hourglass\": 0,\n   \"sc_art_birdcage\": 0,\n   \"sc_art_flower_sleep\": 0,\n   \"sc_art_type_wall\": 0,\n   \"sc_art_vinyl_arch\": 0,\n   \"sc_art_paper_lantern\": 0,\n   \"sc_art_piano_stairs\": 0,\n   \"sc_art_clock_hand\": 0,\n   \"sc_art_umbrella_sky\": 0,\n   \"sc_art_specimen_case\": 0,\n   \"sc_art_zipper_wall\": 0,\n   \"sc_art_envelope\": 0,\n   \"sc_art_filmstrip_ring\": 0,\n   \"sc_art_aquarium\": 0,\n   \"sc_art_mirror_corridor\": 0,\n   \"sc_art_gear_wheel\": 0,\n   \"sc_art_rose_window\": 0,\n   \"sc_art_impossible_stairs\": 0,\n   \"sc_art_dandelion\": 0,\n   \"sc_art_torn_paper\": 0,\n   \"sc_art_keyhole\": 0,\n   \"sc_art_mirror_frame\": 0,\n   \"sc_art_giant_book\": 0,\n   \"sc_art_black_hourglass\": 0,\n   \"sc_art_black_type_wall\": 0,\n   \"sc_art_black_gear_wheel\": 0,\n   \"sc_art_black_keyhole\": 0,\n   \"sc_art_navy_clock\": 0,\n   \"sc_art_navy_filmstrip\": 0,\n   \"sc_art_navy_aquarium\": 0,\n   \"sc_art_navy_mirror_corridor\": 0,\n   \"sc_art_crimson_zipper\": 0,\n   \"sc_art_crimson_birdcage\": 0,\n   \"sc_art_crimson_rose_window\": 0,\n   \"sc_art_crimson_envelope\": 0,\n   \"sc_art_emerald_dandelion\": 0,\n   \"sc_art_emerald_impossible_stairs\": 0,\n   \"sc_art_emerald_umbrella_sky\": 0,\n   \"sc_art_emerald_piano_stairs\": 0,\n   \"sc_art_gold_vinyl_arch\": 0,\n   \"sc_art_gold_specimen_case\": 0,\n   \"sc_art_gold_torn_paper\": 0,\n   \"sc_art_gold_mirror_frame\": 0,\n   \"sc_art_gold_worm_hourglass\": 0,\n   \"sc_art_crimson_dutch_typewall\": 0,\n   \"sc_art_navy_ots_clock\": 0,\n   \"sc_art_white_framed_mirror\": 0,\n   \"sc_art_emerald_fisheye_gear\": 0,\n   \"sc_art_black_persp_stairs\": 0,\n   \"sc_art_crimson_pano_zipper\": 0,\n   \"sc_art_navy_mirror_aquarium\": 0,\n   \"sc_art_black_ub_dutch_umbrella\": 0,\n   \"sc_art_gold_cowboy_worm_clock\": 0,\n   \"sc_art_crimson_profile_rosewin\": 0,\n   \"sc_art_black_ub_framed_keyhole\": 0,\n   \"sc_art_emerald_bokeh_dandelion\": 0,\n   \"sc_art_navy_cowboy_vignette_vinyl\": 0,\n   \"sc_art_white_ub_birdseye_book\": 0,\n   \"sc_art_emerald_cowboy_fisheye_cage\": 0,\n   \"sc_art_piano_giant\": 0,\n   \"sc_art_cello_giant\": 0,\n   \"sc_art_harp_giant\": 0,\n   \"sc_art_organ_giant\": 0,\n   \"sc_art_violin_giant\": 0,\n   \"sc_art_drums_giant\": 0,\n   \"sc_art_guitar_giant\": 0,\n   \"sc_art_flute_giant\": 0,\n   \"sc_art_erhu_giant\": 0,\n   \"sc_art_xylophone_giant\": 0,\n   \"sc_art_piano\": 0,\n   \"sc_art_violin\": 0,\n   \"sc_art_cello\": 0,\n   \"sc_art_harp\": 0,\n   \"sc_art_accordion\": 0,\n   \"sc_art_trumpet\": 0,\n   \"sc_art_guqin\": 0,\n   \"sc_art_drumkit\": 0,\n   \"sc_art_musicbox\": 0,\n   \"sc_art_shamisen\": 0,\n   \"sc_art_ub_gpiano_key\": 0,\n   \"sc_art_ub_accordion\": 0,\n   \"sc_art_ub_mallet\": 0,\n   \"sc_art_cu_strings\": 0,\n   \"sc_art_cu_bow\": 0,\n   \"sc_art_cu_flute\": 0,\n   \"sc_art_cu_bubbles\": 0,\n   \"sc_art_ub_teacup\": 0,\n   \"sc_art_ub_bookpage\": 0,\n   \"sc_art_ub_calligraphy\": 0,\n   \"sc_art_ub_umbrella\": 0,\n   \"sc_art_ub_candle\": 0,\n   \"sc_art_duo_hourglass\": 0,\n   \"sc_art_duo_clock\": 0,\n   \"sc_art_duo_filmstrip\": 0,\n   \"sc_art_duo_aquarium\": 0,\n   \"sc_art_duo_birdcage\": 0,\n   \"sc_art_duo_zipper\": 0,\n   \"sc_art_duo_rose_window\": 0,\n   \"sc_art_duo_dandelion\": 0,\n   \"sc_art_duo_stairs\": 0,\n   \"sc_art_duo_giant_book\": 0,\n   \"sc_art_duo_vinyl\": 0,\n   \"sc_art_duo_gear\": 0,\n   \"sc_pose_yoga_mountain\": 0,\n   \"sc_pose_yoga_tree\": 0,\n   \"sc_pose_yoga_warrior_one\": 0,\n   \"sc_pose_yoga_warrior_two\": 0,\n   \"sc_pose_yoga_warrior_three\": 0,\n   \"sc_pose_yoga_triangle\": 0,\n   \"sc_pose_yoga_side_angle\": 0,\n   \"sc_pose_yoga_half_moon\": 0,\n   \"sc_pose_yoga_eagle\": 0,\n   \"sc_pose_yoga_dancer\": 0,\n   \"sc_pose_yoga_downward_dog\": 0,\n   \"sc_pose_yoga_upward_dog\": 0,\n   \"sc_pose_yoga_cobra\": 0,\n   \"sc_pose_yoga_locust\": 0,\n   \"sc_pose_yoga_cat_cow\": 0,\n   \"sc_pose_yoga_child\": 0,\n   \"sc_pose_yoga_pigeon\": 0,\n   \"sc_pose_yoga_butterfly\": 0,\n   \"sc_pose_yoga_lotus\": 0,\n   \"sc_pose_yoga_hero\": 0,\n   \"sc_pose_yoga_bridge\": 0,\n   \"sc_pose_yoga_boat\": 0,\n   \"sc_pose_yoga_camel\": 0,\n   \"sc_pose_yoga_plow\": 0,\n   \"sc_pose_yoga_shoulderstand\": 0,\n   \"sc_pose_yoga_wide_fold\": 0,\n   \"sc_pose_yoga_standing_fold\": 0,\n   \"sc_pose_yoga_seated_fold\": 0,\n   \"sc_pose_yoga_side_bend\": 0,\n   \"sc_pose_yoga_twist\": 0,\n   \"sc_pose_yoga_plank\": 0,\n   \"sc_pose_yoga_side_plank\": 0,\n   \"sc_pose_stretch_neck\": 0,\n   \"sc_pose_stretch_lunge\": 0,\n   \"sc_pose_stretch_figure_four\": 0,\n   \"sc_pose_stretch_doorway\": 0,\n   \"sc_pose_stretch_calf_wall\": 0,\n   \"sc_pose_stretch_quad\": 0,\n   \"sc_pose_stretch_arms_up\": 0,\n   \"sc_pose_stretch_straddle\": 0,\n   \"sc_pose_seated_knees_up\": 0,\n   \"sc_pose_supine_legs_camera\": 0,\n   \"sc_church_pew\": 0,\n   \"sc_cave_pool\": 0,\n   \"sc_garden_arch\": 0,\n   \"sc_desert_dune\": 0,\n   \"sc_bar_counter\": 0,\n   \"sc_n2_morning_shirt_lift\": 0,\n   \"sc_n2_bridge_skirt_lift\": 0,\n   \"sc_n2_stair_dress_lift\": 3,\n   \"sc_n2_pool_bikini_pull\": 0,\n   \"sc_n2_fitting_undressing\": 0,\n   \"sc_n2_entrance_panty_pull\": 0,\n   \"sc_n2_rain_wet_clothes\": 0,\n   \"sc_n2_alley_open_jacket\": 0,\n   \"sc_n2_office_collar_pull\": 0,\n   \"sc_n2_hotel_yukata_loose\": 0,\n   \"sc_ccc_reverse_cowgirl\": 0,\n   \"sc_ccc_prone_bone\": 0,\n   \"sc_ccc_leg_lock\": 0,\n   \"sc_ccc_sumata\": 0,\n   \"sc_ccc_intercrural\": 0,\n   \"sc_ccc_upright_straddle\": 0,\n   \"sc_duo_library_read\": 0,\n   \"sc_duo_umbrella_rain\": 0,\n   \"sc_duo_balcony_night\": 0,\n   \"sc_duo_onsen_steam\": 0,\n   \"sc_duo_sofa_lean\": 0,\n   \"sc_duo_hair_dry\": 0,\n   \"sc_duo_bath_foam\": 0,\n   \"sc_wp_blade_iaijutsu_low\": 0,\n   \"sc_wp_blade_tachi_silhouette\": 0,\n   \"sc_wp_blade_greatsword_draw\": 0,\n   \"sc_wp_blade_nodachi_turn\": 0,\n   \"sc_wp_blade_rapier_dust\": 0,\n   \"sc_wp_blade_wakizashi_night\": 0,\n   \"sc_wp_gun_pistol_low\": 0,\n   \"sc_wp_gun_rifle_silhouette\": 0,\n   \"sc_wp_gun_revolver_draw\": 0,\n   \"sc_wp_gun_shotgun_turn\": 0,\n   \"sc_wp_gun_sniper_dust\": 0,\n   \"sc_wp_gun_smg_night\": 0,\n   \"sc_wp_bow_yumi_low\": 0,\n   \"sc_wp_bow_longbow_silhouette\": 0,\n   \"sc_wp_bow_full_draw\": 0,\n   \"sc_wp_bow_horsebow_turn\": 0,\n   \"sc_wp_bow_crossbow_dust\": 0,\n   \"sc_wp_bow_arrow_night\": 0,\n   \"sc_wp_pole_naginata_low\": 0,\n   \"sc_wp_pole_spear_silhouette\": 0,\n   \"sc_wp_pole_halberd_draw\": 0,\n   \"sc_wp_pole_scythe_turn\": 0,\n   \"sc_wp_pole_staff_dust\": 0,\n   \"sc_wp_pole_axe_night\": 0,\n   \"sc_wp_shield_kite_low\": 0,\n   \"sc_wp_shield_round_silhouette\": 0,\n   \"sc_wp_shield_tower_draw\": 0,\n   \"sc_wp_shield_buckler_turn\": 0,\n   \"sc_wp_shield_wall_dust\": 0,\n   \"sc_wp_shield_mirror_night\": 0,\n   \"sc_wp_magic_staff_low\": 0,\n   \"sc_wp_magic_glyph_silhouette\": 0,\n   \"sc_wp_magic_blade_draw\": 0,\n   \"sc_wp_magic_grimoire_turn\": 0,\n   \"sc_wp_magic_orb_dust\": 0,\n   \"sc_wp_magic_sigil_night\": 0,\n   \"sc_wp_dual_dualblade_low\": 0,\n   \"sc_wp_dual_dualgun_silhouette\": 0,\n   \"sc_wp_dual_dagger_draw\": 0,\n   \"sc_wp_dual_kunai_turn\": 0,\n   \"sc_wp_dual_chain_dust\": 0,\n   \"sc_wp_dual_shuriken_night\": 0,\n   \"sc_wp_sci_saber_low\": 0,\n   \"sc_wp_sci_plasma_silhouette\": 0,\n   \"sc_wp_sci_mecharm_draw\": 0,\n   \"sc_wp_sci_drone_turn\": 0,\n   \"sc_wp_sci_cannon_dust\": 0,\n   \"sc_wp_sci_cyberblade_night\": 0,\n   \"sc_wp_eva_longinus\": 0,\n   \"sc_wp_eva_progknife\": 0,\n   \"sc_wp_eva_atfield\": 0,\n   \"sc_wp_eva_replica\": 0,\n   \"sc_wp_gi_skyward\": 0,\n   \"sc_wp_gi_wolfgrave\": 0,\n   \"sc_wp_gi_jadespear\": 0,\n   \"sc_wp_gi_lostprayer\": 0,\n   \"sc_wp_fate_excalibur\": 0,\n   \"sc_wp_fate_ea\": 0,\n   \"sc_wp_fate_gaebolg\": 0,\n   \"sc_wp_fate_avalon\": 0,\n   \"sc_wp_kny_nichirin\": 0,\n   \"sc_wp_kny_flame\": 0,\n   \"sc_wp_kny_dualblade\": 0,\n   \"sc_wp_kny_insect\": 0,\n   \"sc_wp_nier_virtuous\": 0,\n   \"sc_wp_nier_bloodoath\": 0,\n   \"sc_wp_nier_pod\": 0,\n   \"sc_wp_nier_machinearm\": 0,\n   \"sc_wp_hsr_lightcone\": 0,\n   \"sc_wp_hsr_cloudspear\": 0,\n   \"sc_wp_hsr_destruction\": 0,\n   \"sc_wp_hsr_erudition\": 0,\n   \"sc_wp_ff_buster\": 0,\n   \"sc_wp_ff_masamune\": 0,\n   \"sc_wp_ff_gunblade\": 0,\n   \"sc_wp_ff_sagestaff\": 0,\n   \"sc_wp_cyber_mantis\": 0,\n   \"sc_wp_cyber_smartpistol\": 0,\n   \"sc_wp_cyber_monowire\": 0,\n   \"sc_wp_cyber_gorilla\": 0,\n   \"sc_night_shrine_torii\": 0,\n   \"sc_ccc_night_shrine\": 0,\n   \"sc_night_bath_steam\": 0,\n   \"sc_ccc_night_bath\": 0,\n   \"sc_night_classroom_moon\": 0,\n   \"sc_ccc_night_classroom\": 0,\n   \"sc_night_cafe_closed\": 0,\n   \"sc_ccc_night_cafe\": 0,\n   \"sc_night_library_lamp\": 0,\n   \"sc_ccc_night_library\": 0,\n   \"sc_exp_night_park\": 0,\n   \"sc_exp_night_alley\": 0,\n   \"sc_exp_night_bridge\": 0,\n   \"sc_exp_night_beach\": 0,\n   \"sc_exp_night_street\": 0,\n   \"sc_exp_night_rooftop\": 0,\n   \"sc_exp_night_park_self\": 0,\n   \"sc_exp_night_alley_self\": 0,\n   \"sc_n2_balcony_laundry_lift\": 0,\n   \"sc_n2_bath_wet_nightgown\": 0,\n   \"sc_n2_kitchen_strap_slip\": 0,\n   \"sc_n2_library_stack_hem\": 0,\n   \"sc_n2_train_seat_dress_lift\": 0,\n   \"sc_n2_park_bench_change\": 0,\n   \"sc_n2_beach_sarong_slip\": 0,\n   \"sc_n2_shrine_obi_loose\": 0,\n   \"sc_n2_hallway_cardigan_open\": 0,\n   \"sc_n2_onsen_robe_slip\": 0,\n   \"sc_n2_cinema_collar_pull\": 0,\n   \"sc_n2_forest_picnic_hem\": 0,\n   \"sc_season_spring_river_walk\": 0,\n   \"sc_season_spring_park_picnic\": 0,\n   \"sc_season_spring_crosswalk\": 0,\n   \"sc_season_spring_balcony_tea\": 0,\n   \"sc_season_summer_sunflower\": 0,\n   \"sc_season_summer_bus_stop\": 0,\n   \"sc_season_summer_rooftop_shade\": 0,\n   \"sc_season_summer_cafe_iced\": 0,\n   \"sc_season_autumn_street_leaves\": 0,\n   \"sc_season_autumn_shrine_maple\": 0,\n   \"sc_season_autumn_garden_bench\": 0,\n   \"sc_season_autumn_mountain_path\": 0,\n   \"sc_season_winter_park_snow\": 0,\n   \"sc_season_winter_river_bank\": 0,\n   \"sc_season_winter_cafe_window\": 0,\n   \"sc_season_winter_apartment_sill\": 0,\n   \"sc_ccc_elevator_pin\": 0,\n   \"sc_msb_stairwell_leash\": 0,\n   \"sc_ccc_kitchen_counter\": 0,\n   \"sc_msb_kitchen_toys\": 0,\n   \"sc_ccc_changing_stall\": 0,\n   \"sc_msb_fitting_mess\": 0,\n   \"sc_ccc_poolside_night\": 0,\n   \"sc_msb_onsen_steam\": 0,\n   \"sc_ccc_park_night_bench\": 0,\n   \"sc_msb_park_night_ground\": 0,\n   \"sc_k2_still_section\": 0,\n   \"sc_k2_caustic_requiem\": 0,\n   \"sc_k2_after_field\": 0,\n   \"sc_k2_pressing_circle\": 0,\n   \"sc_k2_dune\": 0,\n   \"sc_k2_river_boat\": 0,\n   \"sc_k2_cloister\": 0,\n   \"sc_k2_paper_festival\": 0,\n   \"sc_k2_eave\": 0,\n   \"sc_k2_wiping_edge\": 0,\n   \"sc_k2_coast_balcony\": 0,\n   \"sc_k2_coast_lookout\": 0,\n   \"sc_k2_coast_pier\": 0,\n   \"sc_k2_coast_pool_edge\": 0,\n   \"sc_k2_coast_shower\": 0,\n   \"sc_k2_coast_surf\": 0,\n   \"sc_k2_coast_tide_pool\": 0,\n   \"sc_k2_corridor\": 0,\n   \"sc_k2_dry_garden\": 0,\n   \"sc_k2_first_snow\": 0,\n   \"sc_k2_forest_path\": 0,\n   \"sc_k2_ginkgo_walk\": 0,\n   \"sc_k2_glass_house\": 0,\n   \"sc_k2_hanabi_after\": 0,\n   \"sc_k2_hanabi_apple\": 0,\n   \"sc_k2_hanabi_bank\": 0,\n   \"sc_k2_hanabi_fan\": 0,\n   \"sc_k2_hanabi_goldfish\": 0,\n   \"sc_k2_hanabi_mask\": 0,\n   \"sc_k2_hanabi_pov\": 0,\n   \"sc_k2_cliff_edge\": 0,\n   \"sc_k2_kerb\": 0,\n   \"sc_k2_kiln_song\": 0,\n   \"sc_k2_kiosk\": 0,\n   \"sc_k2_lantern_tide\": 0,\n   \"sc_k2_home_bath\": 0,\n   \"sc_k2_home_closet\": 0,\n   \"sc_k2_home_dinner\": 0,\n   \"sc_k2_home_entry\": 0,\n   \"sc_k2_home_laundry_line\": 0,\n   \"sc_k2_home_linen\": 0,\n   \"sc_k2_home_plants\": 0,\n   \"sc_k2_home_stove\": 0,\n   \"sc_k2_idle_works\": 0,\n   \"sc_k2_indigo_drift\": 0,\n   \"sc_k2_indus_belltower\": 0,\n   \"sc_k2_indus_blast\": 0,\n   \"sc_k2_indus_dock\": 0,\n   \"sc_k2_indus_nave\": 0,\n   \"sc_k2_indus_pump\": 0,\n   \"sc_k2_back_alley\": 0,\n   \"sc_k2_bakery\": 0,\n   \"sc_k2_barber\": 0,\n   \"sc_k2_blue_hour\": 0,\n   \"sc_k2_bus_stop\": 0,\n   \"sc_k2_cavern\": 0,\n   \"sc_k2_hanabi_steps\": 0,\n   \"sc_k2_hanabi_yatai\": 0,\n   \"sc_k2_high_noon\": 0,\n   \"sc_k2_indus_reservoir\": 0,\n   \"sc_k2_indus_tower\": 0,\n   \"sc_k2_last_train\": 0,\n   \"sc_k2_lift_shaft\": 0,\n   \"sc_k2_moon_court\": 0,\n   \"sc_k2_moon_gate\": 0,\n   \"sc_k2_neon_strip\": 0,\n   \"sc_k2_night_folio\": 0,\n   \"sc_k2_north_light\": 0,\n   \"sc_k2_parkade\": 0,\n   \"sc_k2_petal_line\": 0,\n   \"sc_k2_phone_box\": 0,\n   \"sc_k2_pier_end\": 0,\n   \"sc_k2_rain_mart\": 0,\n   \"sc_k2_rain_platform\": 0,\n   \"sc_k2_river_bend\": 0,\n   \"sc_k2_roof_tank\": 0,\n   \"sc_k2_school_class\": 0,\n   \"sc_k2_school_court\": 0,\n   \"sc_k2_school_gym\": 0,\n   \"sc_k2_school_lab\": 0,\n   \"sc_k2_school_lockers\": 0,\n   \"sc_k2_school_music\": 0,\n   \"sc_k2_school_pool\": 0,\n   \"sc_k2_school_stairs\": 0,\n   \"sc_k2_skywalk\": 0,\n   \"sc_k2_solitary_tree\": 0,\n   \"sc_k2_stack_room\": 0,\n   \"sc_k2_still_lake\": 0,\n   \"sc_k2_tidal_flat\": 0,\n   \"sc_k2_underpass\": 0,\n   \"sc_k2_spin_cycle\": 0,\n   \"sc_k2_summit_night\": 0,\n   \"sc_k2_thread_bindery\": 0,\n   \"sc_k2_wheat_field\": 0,\n   \"sc_k2_window_seat\": 0,\n   \"sc_art_k2_veil_fall_a\": 0,\n   \"sc_art_k2_veil_fall_b\": 0,\n   \"sc_art_k2_meridian_cut\": 0,\n   \"sc_art_k2_triple_register_a\": 0,\n   \"sc_art_k2_triple_register_b\": 0,\n   \"sc_art_k2_root_register\": 0,\n   \"sc_art_k2_pod_separation\": 0,\n   \"sc_art_k2_vein_projection\": 0,\n   \"sc_art_k2_calyx_corridor\": 0,\n   \"sc_art_k2_pollen_storm\": 0,\n   \"sc_art_k2_second_specimen\": 0,\n   \"sc_art_k2_closing_register\": 0,\n   \"sc_art_k2_star_chart_roll\": 0,\n   \"sc_art_k2_celestial_corolla\": 0,\n   \"sc_art_k2_zero_day_garden\": 0,\n   \"sc_art_k2_gravity_theater\": 0,\n   \"sc_art_k2_zero_gravity_field\": 0,\n   \"sc_art_k2_prism_tide\": 0,\n   \"sc_art_k2_helix_choir\": 0,\n   \"sc_art_k2_dendrite_survey\": 0,\n   \"sc_art_k2_crystal_rain\": 0,\n   \"sc_art_k2_phonon_tunnel_a\": 0,\n   \"sc_art_k2_phonon_tunnel_b\": 0,\n   \"sc_art_k2_magnetic_field\": 0,\n   \"sc_art_k2_mirror_plume\": 0,\n   \"sc_art_k2_orbital_celesta\": 0,\n   \"sc_art_k2_echo_codex\": 0,\n   \"sc_art_k2_mirror_tide_opera\": 0,\n   \"sc_art_k2_grain_sanctum\": 0,\n   \"sc_art_k2_blackbody\": 0,\n   \"sc_art_k2_organon\": 0,\n   \"sc_art_k2_fog_chronometer\": 0,\n   \"sc_art_k2_salt_tide_archive\": 0,\n   \"sc_art_k2_ring_bind\": 0,\n   \"sc_art_k2_ring_break\": 0,\n   \"sc_art_k2_ring_cage\": 0,\n   \"sc_art_k2_ring_cast\": 0,\n   \"sc_art_k2_ring_hall\": 0,\n   \"sc_art_k2_ring_forest\": 0,\n   \"sc_art_k2_ring_gate\": 0,\n   \"sc_art_k2_ring_rift\": 0,\n   \"sc_art_k2_ring_snow\": 0,\n   \"sc_art_k2_ring_stage\": 0,\n   \"sc_art_k2_ring_well\": 0,\n   \"sc_art_k2_spell_void\": 0,\n   \"sc_art_k2_market_ring\": 0,\n   \"sc_k2_pose_chain_reach\": 0,\n   \"sc_k2_pose_floating_step\": 0,\n   \"sc_k2_pose_gate_turn\": 0,\n   \"sc_k2_pose_mirror_ledge\": 0,\n   \"sc_k2_pose_oculus\": 0,\n   \"sc_k2_pose_porcelain\": 0,\n   \"sc_k2_pose_stone_seat\": 0,\n   \"sc_k2_pose_veil_column\": 0,\n   \"sc_wp_k2_axe_foundry\": 0,\n   \"sc_wp_k2_bow_drawn\": 0,\n   \"sc_wp_k2_bow_monolith\": 0,\n   \"sc_wp_k2_broken_blade\": 0,\n   \"sc_wp_k2_chain_flail\": 0,\n   \"sc_wp_k2_dropped_blade\": 0,\n   \"sc_wp_k2_greatsword_field\": 0,\n   \"sc_wp_k2_halberd_tower\": 0,\n   \"sc_wp_k2_half_sheathed\": 0,\n   \"sc_wp_k2_kneel_blade\": 0,\n   \"sc_wp_k2_reverse_grip\": 0,\n   \"sc_wp_k2_scythe_gate\": 0,\n   \"sc_wp_k2_shield_wall\": 0,\n   \"sc_wp_k2_shoulder_guard\": 0,\n   \"sc_wp_k2_spear_point\": 0,\n   \"sc_wp_k2_spear_clouds\": 0,\n   \"sc_wp_k2_sheathing\": 0,\n   \"sc_wp_k2_steel_wiped\": 0,\n   \"sc_wp_k2_stuck_ground\": 0,\n   \"sc_wp_k2_tip_down\": 0,\n   \"sc_sink_legs_up\": 0\n  }\n },\n \"_levelBase\": {\n  \"from\": \"suggestive\",\n  \"to\": \"explicit\",\n  \"at\": \"sc_n2_stair_dress_lift\"\n },\n \"_ui\": {\n  \"tab\": \"scenes\",\n  \"openSecs\": [\n   \"body\",\n   \"cloth_sfw\",\n   \"lighting\",\n   \"scene\",\n   \"camera\",\n   \"pose_sfw\",\n   \"count\",\n   \"makeup\",\n   \"face\",\n   \"hair\",\n   \"pose_nsfw\",\n   \"special_nsfw\",\n   \"cloth_nsfw\"\n  ],\n  \"sceneOpen\": {\n   \"sc_sink_legs_up\": false,\n   \"sc_n2_stair_dress_lift\": false\n  },\n  \"sceneGroup\": \"all\",\n  \"scenePick\": {\n   \"pose\": [],\n   \"weapon\": [\n    \"sc_wp_eva_longinus\",\n    \"sc_wp_eva_progknife\",\n    \"sc_wp_eva_atfield\",\n    \"sc_wp_eva_replica\",\n    \"sc_wp_blade_iaijutsu_low\",\n    \"sc_wp_blade_tachi_silhouette\",\n    \"sc_wp_blade_greatsword_draw\",\n    \"sc_wp_blade_nodachi_turn\",\n    \"sc_wp_blade_rapier_dust\",\n    \"sc_wp_blade_wakizashi_night\",\n    \"sc_wp_gun_pistol_low\",\n    \"sc_wp_gun_rifle_silhouette\",\n    \"sc_wp_gun_revolver_draw\",\n    \"sc_wp_gun_shotgun_turn\",\n    \"sc_wp_gun_sniper_dust\",\n    \"sc_wp_gun_smg_night\",\n    \"sc_wp_bow_yumi_low\",\n    \"sc_wp_bow_longbow_silhouette\",\n    \"sc_wp_bow_full_draw\",\n    \"sc_wp_bow_horsebow_turn\",\n    \"sc_wp_bow_crossbow_dust\",\n    \"sc_wp_bow_arrow_night\",\n    \"sc_wp_pole_naginata_low\",\n    \"sc_wp_pole_spear_silhouette\",\n    \"sc_wp_pole_halberd_draw\",\n    \"sc_wp_pole_scythe_turn\",\n    \"sc_wp_pole_staff_dust\",\n    \"sc_wp_pole_axe_night\",\n    \"sc_wp_shield_kite_low\",\n    \"sc_wp_shield_round_silhouette\",\n    \"sc_wp_shield_tower_draw\",\n    \"sc_wp_shield_buckler_turn\",\n    \"sc_wp_shield_wall_dust\",\n    \"sc_wp_shield_mirror_night\",\n    \"sc_wp_magic_staff_low\",\n    \"sc_wp_magic_glyph_silhouette\",\n    \"sc_wp_magic_blade_draw\",\n    \"sc_wp_magic_grimoire_turn\",\n    \"sc_wp_magic_orb_dust\",\n    \"sc_wp_magic_sigil_night\",\n    \"sc_wp_dual_dualblade_low\",\n    \"sc_wp_dual_dualgun_silhouette\",\n    \"sc_wp_dual_dagger_draw\",\n    \"sc_wp_dual_kunai_turn\",\n    \"sc_wp_dual_chain_dust\",\n    \"sc_wp_dual_shuriken_night\",\n    \"sc_wp_sci_saber_low\",\n    \"sc_wp_sci_plasma_silhouette\",\n    \"sc_wp_sci_mecharm_draw\",\n    \"sc_wp_sci_drone_turn\",\n    \"sc_wp_sci_cannon_dust\",\n    \"sc_wp_sci_cyberblade_night\",\n    \"sc_wp_gi_skyward\",\n    \"sc_wp_gi_wolfgrave\",\n    \"sc_wp_gi_jadespear\",\n    \"sc_wp_gi_lostprayer\",\n    \"sc_wp_fate_excalibur\",\n    \"sc_wp_fate_ea\",\n    \"sc_wp_fate_gaebolg\",\n    \"sc_wp_fate_avalon\",\n    \"sc_wp_kny_nichirin\",\n    \"sc_wp_kny_flame\",\n    \"sc_wp_kny_dualblade\",\n    \"sc_wp_kny_insect\",\n    \"sc_wp_nier_virtuous\",\n    \"sc_wp_nier_bloodoath\",\n    \"sc_wp_nier_pod\",\n    \"sc_wp_nier_machinearm\",\n    \"sc_wp_hsr_lightcone\",\n    \"sc_wp_hsr_cloudspear\",\n    \"sc_wp_hsr_destruction\",\n    \"sc_wp_hsr_erudition\",\n    \"sc_wp_ff_buster\",\n    \"sc_wp_ff_masamune\",\n    \"sc_wp_ff_gunblade\",\n    \"sc_wp_ff_sagestaff\",\n    \"sc_wp_cyber_mantis\",\n    \"sc_wp_cyber_smartpistol\",\n    \"sc_wp_cyber_monowire\",\n    \"sc_wp_cyber_gorilla\",\n    \"sc_wp_k2_axe_foundry\",\n    \"sc_wp_k2_bow_drawn\",\n    \"sc_wp_k2_bow_monolith\",\n    \"sc_wp_k2_broken_blade\",\n    \"sc_wp_k2_chain_flail\",\n    \"sc_wp_k2_dropped_blade\",\n    \"sc_wp_k2_greatsword_field\",\n    \"sc_wp_k2_halberd_tower\",\n    \"sc_wp_k2_half_sheathed\",\n    \"sc_wp_k2_kneel_blade\",\n    \"sc_wp_k2_reverse_grip\",\n    \"sc_wp_k2_scythe_gate\",\n    \"sc_wp_k2_shield_wall\",\n    \"sc_wp_k2_shoulder_guard\",\n    \"sc_wp_k2_spear_point\",\n    \"sc_wp_k2_spear_clouds\",\n    \"sc_wp_k2_sheathing\",\n    \"sc_wp_k2_steel_wiped\",\n    \"sc_wp_k2_stuck_ground\",\n    \"sc_wp_k2_tip_down\"\n   ],\n   \"near\": [],\n   \"art\": [\n    \"sc_art_night_neon_arch\",\n    \"sc_art_night_moon_ladder\",\n    \"sc_art_night_starfield\",\n    \"sc_art_night_lantern_sea\",\n    \"sc_art_hourglass\",\n    \"sc_art_birdcage\",\n    \"sc_art_flower_sleep\",\n    \"sc_art_type_wall\",\n    \"sc_art_vinyl_arch\",\n    \"sc_art_paper_lantern\",\n    \"sc_art_piano_stairs\",\n    \"sc_art_clock_hand\",\n    \"sc_art_umbrella_sky\",\n    \"sc_art_specimen_case\",\n    \"sc_art_zipper_wall\",\n    \"sc_art_envelope\",\n    \"sc_art_filmstrip_ring\",\n    \"sc_art_aquarium\",\n    \"sc_art_mirror_corridor\",\n    \"sc_art_gear_wheel\",\n    \"sc_art_rose_window\",\n    \"sc_art_impossible_stairs\",\n    \"sc_art_dandelion\",\n    \"sc_art_torn_paper\",\n    \"sc_art_keyhole\",\n    \"sc_art_mirror_frame\",\n    \"sc_art_giant_book\",\n    \"sc_art_black_hourglass\",\n    \"sc_art_black_type_wall\",\n    \"sc_art_black_gear_wheel\",\n    \"sc_art_black_keyhole\",\n    \"sc_art_navy_clock\",\n    \"sc_art_navy_filmstrip\",\n    \"sc_art_navy_aquarium\",\n    \"sc_art_navy_mirror_corridor\",\n    \"sc_art_crimson_zipper\",\n    \"sc_art_crimson_birdcage\",\n    \"sc_art_crimson_rose_window\",\n    \"sc_art_crimson_envelope\",\n    \"sc_art_emerald_dandelion\",\n    \"sc_art_emerald_impossible_stairs\",\n    \"sc_art_emerald_umbrella_sky\",\n    \"sc_art_emerald_piano_stairs\",\n    \"sc_art_gold_vinyl_arch\",\n    \"sc_art_gold_specimen_case\",\n    \"sc_art_gold_torn_paper\",\n    \"sc_art_gold_mirror_frame\",\n    \"sc_art_gold_worm_hourglass\",\n    \"sc_art_crimson_dutch_typewall\",\n    \"sc_art_navy_ots_clock\",\n    \"sc_art_white_framed_mirror\",\n    \"sc_art_emerald_fisheye_gear\",\n    \"sc_art_black_persp_stairs\",\n    \"sc_art_crimson_pano_zipper\",\n    \"sc_art_navy_mirror_aquarium\",\n    \"sc_art_black_ub_dutch_umbrella\",\n    \"sc_art_gold_cowboy_worm_clock\",\n    \"sc_art_crimson_profile_rosewin\",\n    \"sc_art_black_ub_framed_keyhole\",\n    \"sc_art_emerald_bokeh_dandelion\",\n    \"sc_art_navy_cowboy_vignette_vinyl\",\n    \"sc_art_white_ub_birdseye_book\",\n    \"sc_art_emerald_cowboy_fisheye_cage\",\n    \"sc_art_piano_giant\",\n    \"sc_art_cello_giant\",\n    \"sc_art_harp_giant\",\n    \"sc_art_organ_giant\",\n    \"sc_art_violin_giant\",\n    \"sc_art_drums_giant\",\n    \"sc_art_guitar_giant\",\n    \"sc_art_flute_giant\",\n    \"sc_art_erhu_giant\",\n    \"sc_art_xylophone_giant\",\n    \"sc_art_piano\",\n    \"sc_art_violin\",\n    \"sc_art_cello\",\n    \"sc_art_harp\",\n    \"sc_art_accordion\",\n    \"sc_art_trumpet\",\n    \"sc_art_guqin\",\n    \"sc_art_drumkit\",\n    \"sc_art_musicbox\",\n    \"sc_art_shamisen\",\n    \"sc_art_ub_gpiano_key\",\n    \"sc_art_ub_accordion\",\n    \"sc_art_ub_mallet\",\n    \"sc_art_cu_strings\",\n    \"sc_art_cu_bow\",\n    \"sc_art_cu_flute\",\n    \"sc_art_cu_bubbles\",\n    \"sc_art_ub_teacup\",\n    \"sc_art_ub_bookpage\",\n    \"sc_art_ub_calligraphy\",\n    \"sc_art_ub_umbrella\",\n    \"sc_art_ub_candle\",\n    \"sc_art_duo_hourglass\",\n    \"sc_art_duo_clock\",\n    \"sc_art_duo_filmstrip\",\n    \"sc_art_duo_aquarium\",\n    \"sc_art_duo_birdcage\",\n    \"sc_art_duo_zipper\",\n    \"sc_art_duo_rose_window\",\n    \"sc_art_duo_dandelion\",\n    \"sc_art_duo_stairs\",\n    \"sc_art_duo_giant_book\",\n    \"sc_art_duo_vinyl\",\n    \"sc_art_duo_gear\",\n    \"sc_art_k2_veil_fall_a\",\n    \"sc_art_k2_veil_fall_b\",\n    \"sc_art_k2_meridian_cut\",\n    \"sc_art_k2_triple_register_a\",\n    \"sc_art_k2_triple_register_b\",\n    \"sc_art_k2_root_register\",\n    \"sc_art_k2_pod_separation\",\n    \"sc_art_k2_vein_projection\",\n    \"sc_art_k2_calyx_corridor\",\n    \"sc_art_k2_pollen_storm\",\n    \"sc_art_k2_second_specimen\",\n    \"sc_art_k2_closing_register\",\n    \"sc_art_k2_star_chart_roll\",\n    \"sc_art_k2_celestial_corolla\",\n    \"sc_art_k2_zero_day_garden\",\n    \"sc_art_k2_gravity_theater\",\n    \"sc_art_k2_zero_gravity_field\",\n    \"sc_art_k2_prism_tide\",\n    \"sc_art_k2_helix_choir\",\n    \"sc_art_k2_dendrite_survey\",\n    \"sc_art_k2_crystal_rain\",\n    \"sc_art_k2_phonon_tunnel_a\",\n    \"sc_art_k2_phonon_tunnel_b\",\n    \"sc_art_k2_magnetic_field\",\n    \"sc_art_k2_mirror_plume\",\n    \"sc_art_k2_orbital_celesta\",\n    \"sc_art_k2_echo_codex\",\n    \"sc_art_k2_mirror_tide_opera\",\n    \"sc_art_k2_grain_sanctum\",\n    \"sc_art_k2_blackbody\",\n    \"sc_art_k2_organon\",\n    \"sc_art_k2_fog_chronometer\",\n    \"sc_art_k2_salt_tide_archive\",\n    \"sc_art_k2_ring_bind\",\n    \"sc_art_k2_ring_break\",\n    \"sc_art_k2_ring_cage\",\n    \"sc_art_k2_ring_cast\",\n    \"sc_art_k2_ring_hall\",\n    \"sc_art_k2_ring_forest\",\n    \"sc_art_k2_ring_gate\",\n    \"sc_art_k2_ring_rift\",\n    \"sc_art_k2_ring_snow\",\n    \"sc_art_k2_ring_stage\",\n    \"sc_art_k2_ring_well\",\n    \"sc_art_k2_spell_void\",\n    \"sc_art_k2_market_ring\"\n   ]\n  },\n  \"poseCat\": \"all\",\n  \"weaponWork\": \"all\",\n  \"weaponCat\": \"all\",\n  \"outfitCat\": \"cosplay\",\n  \"outfitCatOpen\": true,\n  \"dryDetailOpen\": true,\n  \"outfitQuery\": \"\",\n  \"outfitOpen\": {\n   \"ol_knit_pleated\": true\n  },\n  \"sceneBg\": \"\",\n  \"sceneQuery\": \"\",\n  \"sceneAspect\": \"all\",\n  \"frameRatio\": \"9:16\",\n  \"frameMemo\": {\n   \"p\": \"9:16\",\n   \"s\": \"1:1\",\n   \"l\": \"16:9\"\n  },\n  \"sceneTheme\": \"室内\",\n  \"sceneThemeAll\": false,\n  \"sceneThemeOpen\": true,\n  \"nearPartOpen\": false,\n  \"sceneFavOnly\": false,\n  \"sceneFavOpen\": true,\n  \"sceneTipOpen\": false,\n  \"sceneCompact\": false,\n  \"sceneThumb\": false,\n  \"outfitThumb\": true,\n  \"sceneClosed\": {\n   \"0\": false,\n   \"1\": true,\n   \"2\": false,\n   \"3\": true,\n   \"4\": true\n  },\n  \"nearPart\": \"\",\n  \"charWork\": \"__fav__\",\n  \"charQuery\": \"\",\n  \"charTraits\": [],\n  \"charTraitOpen\": true,\n  \"sceneLimit\": 60,\n  \"scroll\": {\n   \"left\": 0,\n   \"right\": 0\n  }\n }\n}",
+        "extra_body": "",
+        "appearance_follow": true,
+        "selected_roles": "takanashi_rikka",
+        "big_breasts": false,
+        "role_works": "",
+        "breast_size": "大胸",
+        "outfit_style": "随机",
+        "role_fav_only": true,
+        "hair_follow": true,
+        "hair_len_pick": "角色标签发型",
+        "hair_tie_pick": "角色标签发型",
+        "hair_curl_pick": "角色标签发型",
+        "hair_acc_pick": "角色标签发型",
+        "role_pick": true,
+        "scene_pick": false,
+        "dry_skin_filter": true,
+        "dry_skin_groups": "",
+        "dry_skin_tags": "glistening skin,damp skin,wet skin,oily skin,raindrops on face,water drop,splashing water,water surface,wet hair,damp hair,caustics",
+        "duo_role_fill": true,
+        "pick_pool_mode": "",
+        "pick_pool_ids": "",
+        "⚙ 打开随机面板": null,
+        "🔁 换种子": null,
+        "🎲 每次重抽": null,
+        "🧹 清空权重": null
+      },
+      "class_type": "AnimaV6RandomPrompt",
+      "_meta": {
+        "title": "Anima 提示词随机生成（V6）",
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0"
+      }
+    },
+    "1310": {
+      "inputs": {
+        "text": ""
+      },
+      "class_type": "CR Text",
+      "_meta": {
+        "title": "附加词（可选）：画师串 / 额外触发词，默认留空",
+        "cnr_id": "ComfyUI_Comfyroll_CustomNodes",
+        "ver": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
+      }
+    },
+    "1311": {
+      "inputs": {
+        "string_a": [
+          "1076",
+          0
+        ],
+        "string_b": [
+          "1310",
+          0
+        ],
+        "delimiter": ", "
+      },
+      "class_type": "StringConcatenate",
+      "_meta": {
+        "title": "画风触发词 → 拼到正文末尾",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1400": {
+      "inputs": {},
+      "class_type": "XB_DisableGroups",
+      "_meta": {
+        "title": "阶段切换（点一下切换：抽原图 ↔ 4K放大）",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1410": {
+      "inputs": {
+        "pool_id": 1,
+        "max_pool_size": 16,
+        "filename_prefix": "AnimaPool",
+        "images": [
+          "1096",
+          0
+        ],
+        "positive_text": [
+          "1311",
+          0
+        ],
+        "lora_stack": [
+          "1142",
+          4
+        ]
+      },
+      "class_type": "AnimaCardPoolSender",
+      "_meta": {
+        "title": "① 原图入池预览（自动送入下方多卡池）"
+      }
+    }
+  },
+  "stage2": {
+    "1002": {
+      "inputs": {
+        "clip_name": "qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "全局共享 CLIP",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1003": {
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "全局共享 VAE",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1032": {
+      "inputs": {
+        "clip": [
+          "1002",
+          0
+        ],
+        "vae": [
+          "1003",
+          0
+        ]
+      },
+      "class_type": "Context (rgthree)",
+      "_meta": {
+        "title": "流3 输入总线",
+        "cnr_id": "rgthree-comfy",
+        "ver": "2c5342a8cb0eaecaabf61435a5f37dd594c510ba"
+      }
+    },
+    "1033": {
+      "inputs": {
+        "unet_name": "anima-turbo-v1.1.safetensors",
+        "weight_dtype": "default"
+      },
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "UNet加载器",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1034": {
+      "inputs": {
+        "string_a": "masterpiece, best quality, score_9, score_8, highres, absurdres, anime screenshot, official art, matte skin, dry skin, flat color, flat shading, cel shading, clean lineart,",
+        "string_b": [
+          "1075",
+          0
+        ],
+        "delimiter": ", "
+      },
+      "class_type": "StringConcatenate",
+      "_meta": {
+        "title": "自动拼接：官方质量词（本流）+ 全局正文",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1036": {
+      "inputs": {
+        "text": "worst quality, low quality, score_1, score_2, score_3, artist name, simple background, lowres, (bad), text, error, fewer, extra, missing, worst quality, jpeg artifacts, low quality, watermark, unfinished, displeasing, oldest, early, signature, artistic error, username, scan, [abstract], english text, shiny hair, extra toes, bad feet, fused toes, missing toes, extra digits, deformed toes, glossy skin, shiny skin, oily skin, specular highlights, wet skin, plastic, 3d, cgi, render, oil painting",
+        "clip": [
+          "1032",
+          2
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "负向词（官方，本流）",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1075": {
+      "inputs": {
+        "group_mode": true,
+        "default_active": true,
+        "allow_strength_adjustment": true,
+        "toggle_trigger_words": {
+          "__value__": [
+            {
+              "text": "@BlueArchStyle",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "@BlueArchStyle",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            },
+            {
+              "text": "@footRepair",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "@footRepair",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            },
+            {
+              "text": "translucent sheer, sheer legwear, skin faintly visible through sheer fabric",
+              "active": true,
+              "strength": null,
+              "items": [
+                {
+                  "text": "translucent sheer",
+                  "active": true,
+                  "strength": null
+                },
+                {
+                  "text": "sheer legwear",
+                  "active": true,
+                  "strength": null
+                },
+                {
+                  "text": "skin faintly visible through sheer fabric",
+                  "active": true,
+                  "strength": null
+                }
+              ]
+            }
+          ]
+        },
+        "orinalMessage": "@BlueArchStyle, @footRepair, translucent sheer, sheer legwear, skin faintly visible through sheer fabric",
+        "trigger_groups": "[\"@BlueArchStyle\",\"@footRepair\",\"translucent sheer, sheer legwear, skin faintly visible through sheer fabric\"]",
+        "trigger_words": [
+          "1142",
+          2
+        ]
+      },
+      "class_type": "TriggerWord Toggle (LoraManager)",
+      "_meta": {
+        "title": "Lora触发词管理",
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "1.0.0"
+      }
+    },
+    "1100": {
+      "inputs": {
+        "preset": "comfy kitchen attention",
+        "model": [
+          "1033",
+          0
+        ]
+      },
+      "class_type": "XB_SageAttentionAccelerator",
+      "_meta": {
+        "title": "XB-BOX - 🚀 加速模式选择",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1142": {
+      "inputs": {
+        "categories_json": "{\"categories\": [{\"id\": \"style\", \"title\": \"① 画风类（主风格）\", \"icon\": \"🎨\", \"expanded\": false, \"items\": [{\"name\": \"BlueArchiveStyleB1\", \"active\": true, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"MeMaAni V2 C\", \"active\": false, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"Luminous Anime  Anima Style C LoRAv1.1_anima_sun\", \"active\": true, \"strength\": 0.25, \"clipStrength\": 0.25}, {\"name\": \"Flat painting style\", \"active\": false, \"strength\": 0.65, \"clipStrength\": 0.65}, {\"name\": \"sketch style\", \"active\": false, \"strength\": 0.8, \"clipStrength\": 0.8}, {\"name\": \"goldenTealAnimeStyle_v1\", \"active\": false, \"strength\": 0.9, \"clipStrength\": 0.9}, {\"name\": \"ANIFR_Dreamy\", \"active\": false, \"strength\": 0.85, \"clipStrength\": 0.85}, {\"name\": \"AniFrame_Yohibi\", \"active\": false, \"strength\": 0.9, \"clipStrength\": 0.9}]}, {\"id\": \"env\", \"title\": \"② 环境类（背景与空气感）\", \"icon\": \"🌄\", \"expanded\": false, \"items\": [{\"name\": \"Worldly Anima V1\", \"active\": false, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"CoMix BGAni V1\", \"active\": false, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"Anime background art style\", \"active\": false, \"strength\": 0.4, \"clipStrength\": 0.4}]}, {\"id\": \"enhance\", \"title\": \"③ 增强效果类（细节与质感）\", \"icon\": \"✨\", \"expanded\": false, \"items\": [{\"name\": \"Detailer-AnimeBooster\", \"active\": false, \"strength\": 0.35, \"clipStrength\": 0.35}, {\"name\": \"Anima_detailer_by_Volnovik_v2\", \"active\": false, \"strength\": 0.45, \"clipStrength\": 0.45}, {\"name\": \"gpt-image-2_anima-base1_v1-1\", \"active\": false, \"strength\": 0.6, \"clipStrength\": 0.6}]}, {\"id\": \"body\", \"title\": \"④ 人体类（手脚修复）\", \"icon\": \"🦵\", \"expanded\": false, \"items\": [{\"name\": \"basic hands\", \"active\": true, \"strength\": 0.5, \"clipStrength\": 0.5}, {\"name\": \"anima_footRepair\", \"active\": false, \"strength\": 0.65, \"clipStrength\": 0.65}, {\"name\": \"anima_footRepair_v2\", \"active\": true, \"strength\": 0.65, \"clipStrength\": 0.65}]}]}",
+        "model": [
+          "1100",
+          0
+        ],
+        "clip": [
+          "1032",
+          2
+        ]
+      },
+      "class_type": "AnimaLoraCategorySelector",
+      "_meta": {
+        "title": "LoRA 分类下拉选择器（画风 / 环境 / 增强 / 人体）"
+      }
+    },
+    "1200": {
+      "inputs": {
+        "model_name": "RealESRGAN_x4plus_anime_6B.pth"
+      },
+      "class_type": "UpscaleModelLoader",
+      "_meta": {
+        "title": "放大模型",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1201": {
+      "inputs": {
+        "upscale_model": [
+          "1200",
+          0
+        ],
+        "image": [
+          "1420",
+          0
+        ]
+      },
+      "class_type": "ImageUpscaleWithModel",
+      "_meta": {
+        "title": "像素放大 4x",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1202": {
+      "inputs": {
+        "upscale_method": "lanczos",
+        "largest_size": 3840,
+        "image": [
+          "1201",
+          0
+        ]
+      },
+      "class_type": "ImageScaleToMaxDimension",
+      "_meta": {
+        "title": "缩放到 4K（长边 3840）",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1203": {
+      "inputs": {
+        "seed": 1118122798337283,
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "beta",
+        "denoise": 0.22,
+        "mode_type": "Chess",
+        "tile_width": 1024,
+        "tile_height": 1024,
+        "mask_blur": 16,
+        "tile_padding": 32,
+        "seam_fix_mode": "None",
+        "seam_fix_denoise": 1,
+        "seam_fix_width": 64,
+        "seam_fix_mask_blur": 8,
+        "seam_fix_padding": 16,
+        "force_uniform_tiles": false,
+        "tiled_decode": true,
+        "batch_size": 1,
+        "upscaled_image": [
+          "1202",
+          0
+        ],
+        "model": [
+          "1423",
+          0
+        ],
+        "positive": [
+          "1422",
+          0
+        ],
+        "negative": [
+          "1036",
+          0
+        ],
+        "vae": [
+          "1032",
+          3
+        ]
+      },
+      "class_type": "UltimateSDUpscaleNoUpscale",
+      "_meta": {
+        "title": "分块重绘 4K",
+        "cnr_id": "comfyui_ultimatesdupscale",
+        "ver": "c48d60df1ee24b47c4e6acacaf1038aff2698cf3"
+      }
+    },
+    "1204": {
+      "inputs": {
+        "filename_prefix": "图片/Anima/ANIMA12/2026-11-30/Anima_4K_%",
+        "images": [
+          "1203",
+          0
+        ]
+      },
+      "class_type": "SaveImage",
+      "_meta": {
+        "title": "保存 4K 成品",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1310": {
+      "inputs": {
+        "text": ""
+      },
+      "class_type": "CR Text",
+      "_meta": {
+        "title": "附加词（可选）：画师串 / 额外触发词，默认留空",
+        "cnr_id": "ComfyUI_Comfyroll_CustomNodes",
+        "ver": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
+      }
+    },
+    "1400": {
+      "inputs": {},
+      "class_type": "XB_DisableGroups",
+      "_meta": {
+        "title": "阶段切换（点一下切换：抽原图 ↔ 4K放大）",
+        "cnr_id": "XB_ToolBox",
+        "ver": "541a6e266c26cd68a9773cddee919a8cbe1eb879"
+      }
+    },
+    "1420": {
+      "inputs": {
+        "pool_id": 1,
+        "auto_uncheck": true,
+        "cards_json": "{\"cards\":[]}",
+        "use_card_lora": true
+      },
+      "class_type": "AnimaCardPoolPicker",
+      "_meta": {
+        "title": "🎮 Anima 一体化抽卡驾驶舱（总控台 + 多卡选图池）"
+      }
+    },
+    "1422": {
+      "inputs": {
+        "text": [
+          "1420",
+          1
+        ],
+        "clip": [
+          "1423",
+          1
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "4K 正向条件（自动同步）",
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1"
+      }
+    },
+    "1423": {
+      "inputs": {
+        "model": [
+          "1100",
+          0
+        ],
+        "clip": [
+          "1032",
+          2
+        ],
+        "lora_snapshot": [
+          "1420",
+          3
+        ],
+        "fallback_model": [
+          "1142",
+          0
+        ],
+        "fallback_clip": [
+          "1142",
+          1
+        ]
+      },
+      "class_type": "AnimaCardPoolLoraApplier",
+      "_meta": {
+        "title": "4K LoRA 快照自动应用器"
+      }
+    }
+  }
+}

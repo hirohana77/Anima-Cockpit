@@ -1,0 +1,117 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - ".github/workflows/release-apk.yml"
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/release-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ensure Android SDK build-tools 34 & platform 34
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          if [[ ! -d "${SDK_ROOT}/build-tools/34.0.0" || ! -f "${SDK_ROOT}/platforms/android-34/android.jar" ]]; then
+            yes | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34"
+          fi
+
+      - name: Decode release keystore (if configured)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [[ -n "${KEYSTORE_B64}" ]]; then
+            printf '%s' "${KEYSTORE_B64}" | base64 --decode > /tmp/anima-release.jks
+            echo "ANDROID_KEYSTORE_PATH=/tmp/anima-release.jks" >> "${GITHUB_ENV}"
+            echo "HAS_RELEASE_KEYSTORE=true" >> "${GITHUB_ENV}"
+          else
+            echo "HAS_RELEASE_KEYSTORE=false" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Build & sign APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          chmod +x android/build.sh
+          bash android/build.sh
+
+      - name: Prepare release artifacts
+        id: prep
+        run: |
+          mkdir -p dist
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG_NAME="${GITHUB_REF_NAME}"
+            APK_NAME="AnimaCockpit-${TAG_NAME}.apk"
+          else
+            APK_NAME="AnimaCockpit-dev.apk"
+          fi
+          cp android/build/AnimaCockpit.apk "dist/${APK_NAME}"
+          cp android/build/AnimaCockpit.apk "dist/AnimaCockpit.apk"
+          (cd dist && sha256sum "${APK_NAME}" AnimaCockpit.apk > SHA256SUMS.txt)
+          echo "apk_name=${APK_NAME}" >> "${GITHUB_OUTPUT}"
+          ls -lh dist
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anima-cockpit-apk
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_NAME="${{ steps.prep.outputs.apk_name }}"
+          NOTES_FILE="/tmp/release-notes.md"
+          sed 's/^          //' > "${NOTES_FILE}" <<EOF
+          ## Anima Cockpit ${TAG}
+
+          由 GitHub Actions 自动编译并签名发布的 Android 正式版 APK。
+
+          ### 资产说明
+          - \`${APK_NAME}\` / \`AnimaCockpit.apk\`：原生 Android 安装包（Android 7.0+，约 29 KB）
+          - \`SHA256SUMS.txt\`：安装包 SHA-256 校验值
+
+          ### 安装与连接
+          1. 在手机上下载并安装 APK（与历史版本签名一致，可直接覆盖升级）。
+          2. 确保电脑端已安装 \`comfyui-plugin/AnimaCardPool\` 并以 \`--listen\` 启动 ComfyUI。
+          3. 打开 App 点击「修改地址」填入电脑局域网 IP（如 \`192.168.1.100\`）即可连接。
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "dist/${APK_NAME}" dist/AnimaCockpit.apk dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "${TAG}" \
+              "dist/${APK_NAME}" dist/AnimaCockpit.apk dist/SHA256SUMS.txt \
+              --title "Anima Cockpit ${TAG}" \
+              --notes-file "${NOTES_FILE}"
+          fi

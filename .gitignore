@@ -1,0 +1,25 @@
+# Android build & signing secrets
+android/build/
+*.apk
+*.aab
+*.dex
+*.jks
+*.keystore
+*.p12
+*.pem
+*.idsig
+
+# Python / ComfyUI runtime caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.tmp

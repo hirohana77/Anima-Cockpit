@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg_init</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/bg_init</item>
+        <item name="android:navigationBarColor">@color/nav_init</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <color name="bg_init">#F5F7FB</color>
+    <color name="nav_init">#FFFFFF</color>
+</resources>
