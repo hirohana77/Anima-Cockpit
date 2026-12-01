@@ -51,14 +51,15 @@ jobs:
             echo "HAS_RELEASE_KEYSTORE=false" >> "${GITHUB_ENV}"
           fi
 
-      - name: Build & sign APK
+      - name: Build & sign Owner & Friend APKs
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           chmod +x android/build.sh
-          bash android/build.sh
+          EDITION=owner bash android/build.sh
+          EDITION=friend bash android/build.sh
 
       - name: Prepare release artifacts
         id: prep
@@ -66,14 +67,19 @@ jobs:
           mkdir -p dist
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             TAG_NAME="${GITHUB_REF_NAME}"
-            APK_NAME="AnimaCockpit-${TAG_NAME}.apk"
+            OWNER_APK="AnimaCockpit-${TAG_NAME}.apk"
+            FRIEND_APK="AnimaCockpit_Friend-${TAG_NAME}.apk"
           else
-            APK_NAME="AnimaCockpit-dev.apk"
+            OWNER_APK="AnimaCockpit-dev.apk"
+            FRIEND_APK="AnimaCockpit_Friend-dev.apk"
           fi
-          cp android/build/AnimaCockpit.apk "dist/${APK_NAME}"
+          cp android/build/AnimaCockpit.apk "dist/${OWNER_APK}"
           cp android/build/AnimaCockpit.apk "dist/AnimaCockpit.apk"
-          (cd dist && sha256sum "${APK_NAME}" AnimaCockpit.apk > SHA256SUMS.txt)
-          echo "apk_name=${APK_NAME}" >> "${GITHUB_OUTPUT}"
+          cp android/build_friend/AnimaCockpit_Friend.apk "dist/${FRIEND_APK}"
+          cp android/build_friend/AnimaCockpit_Friend.apk "dist/AnimaCockpit_Friend.apk"
+          (cd dist && sha256sum "${OWNER_APK}" AnimaCockpit.apk "${FRIEND_APK}" AnimaCockpit_Friend.apk > SHA256SUMS.txt)
+          echo "owner_apk=${OWNER_APK}" >> "${GITHUB_OUTPUT}"
+          echo "friend_apk=${FRIEND_APK}" >> "${GITHUB_OUTPUT}"
           ls -lh dist
           cat dist/SHA256SUMS.txt
 
@@ -90,28 +96,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK_NAME="${{ steps.prep.outputs.apk_name }}"
+          OWNER_APK="${{ steps.prep.outputs.owner_apk }}"
+          FRIEND_APK="${{ steps.prep.outputs.friend_apk }}"
           NOTES_FILE="/tmp/release-notes.md"
           sed 's/^          //' > "${NOTES_FILE}" <<EOF
           ## Anima Cockpit ${TAG}
 
-          由 GitHub Actions 自动编译并签名发布的 Android 正式版 APK。
+          由 GitHub Actions 自动编译并签名发布的 Android 正式版 APK（同时提供主人版与朋友独立访客版）。
 
           ### 资产说明
-          - \`${APK_NAME}\` / \`AnimaCockpit.apk\`：原生 Android 安装包（Android 7.0+，约 29 KB）
+          - \`${OWNER_APK}\` / \`AnimaCockpit.apk\`：**主人版**（默认连接局域网 \`:8188/anima-mobile\`，拥有完整卡池/图库/配方权限，约 30 KB）
+          - \`${FRIEND_APK}\` / \`AnimaCockpit_Friend.apk\`：**朋友访客版**（默认连接独立隔离端口 \`:8199/anima-mobile\`，仅限独立访客空间）
           - \`SHA256SUMS.txt\`：安装包 SHA-256 校验值
 
+          ### 本版更新亮点
+          - 新增 **朋友独立隔离空间（\`:8199\` 访客网关）**：独立卡池/配置/输出目录，可选访问口令，彻底屏蔽主人图库与 ComfyUI 后台；
+          - 新增 **全局服装库** 与 **内联词条/配方管理**，提示词工坊升级为「基础 / 角色 / 服装库 / 场景 / 词条」五栏布局；
+          - 主人端图库支持按来源切换（全部 / ANIMA12 / 朋友出图）；
+          - 原生 App 新增 12 秒连接超时保护与双版本（Owner / Friend）构建支持；
+          - README 补充完整快速上手教程与界面截图。
+
           ### 安装与连接
-          1. 在手机上下载并安装 APK（与历史版本签名一致，可直接覆盖升级）。
-          2. 确保电脑端已安装 \`comfyui-plugin/AnimaCardPool\` 并以 \`--listen\` 启动 ComfyUI。
-          3. 打开 App 点击「修改地址」填入电脑局域网 IP（如 \`192.168.1.100\`）即可连接。
+          1. 在手机上下载并安装对应 APK（与历史版本签名一致，可直接覆盖升级）。
+          2. 确保电脑端已安装 \`comfyui-plugin/AnimaCardPool\` 并以 \`--listen 0.0.0.0\` 启动 ComfyUI。
+          3. 打开 App 点击「修改地址」填入电脑局域网 IP（如 \`192.168.1.100\`）或虚拟组网地址即可连接。
           EOF
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "dist/${APK_NAME}" dist/AnimaCockpit.apk dist/SHA256SUMS.txt --clobber
+            gh release upload "${TAG}" \
+              "dist/${OWNER_APK}" dist/AnimaCockpit.apk \
+              "dist/${FRIEND_APK}" dist/AnimaCockpit_Friend.apk \
+              dist/SHA256SUMS.txt --clobber
           else
             gh release create "${TAG}" \
-              "dist/${APK_NAME}" dist/AnimaCockpit.apk dist/SHA256SUMS.txt \
+              "dist/${OWNER_APK}" dist/AnimaCockpit.apk \
+              "dist/${FRIEND_APK}" dist/AnimaCockpit_Friend.apk \
+              dist/SHA256SUMS.txt \
               --title "Anima Cockpit ${TAG}" \
               --notes-file "${NOTES_FILE}"
           fi

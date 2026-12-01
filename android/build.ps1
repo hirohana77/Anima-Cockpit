@@ -1,4 +1,7 @@
 param(
+    [ValidateSet("owner", "friend")]
+    [string]$Edition = "owner",
+    [string]$DefaultUrl = "",
     [string]$SdkRoot = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { "" }),
     [string]$JdkRoot = $(if ($env:JAVA_HOME) { $env:JAVA_HOME } else { "" }),
     [string]$BuildToolsVersion = "34.0.0",
@@ -19,7 +22,37 @@ if (-not $KeyPass) { $KeyPass = $StorePass }
 $proj = Split-Path -Parent $MyInvocation.MyCommand.Path
 $bt = Join-Path $SdkRoot "build-tools\$BuildToolsVersion"
 $platformJar = Join-Path $SdkRoot "platforms\android-$CompileSdk\android.jar"
-$build = Join-Path $proj "build"
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+$manifestRaw = [System.IO.File]::ReadAllText((Join-Path $proj "AndroidManifest.xml"), $utf8NoBom)
+$verCode = if ($manifestRaw -match 'android:versionCode="([^"]+)"') { $Matches[1] } else { "7" }
+$baseVerName = if ($manifestRaw -match 'android:versionName="([^"]+)"') { $Matches[1] } else { "1.0.6" }
+
+$isFriend = ($Edition -eq "friend")
+if ($isFriend) {
+    $build = Join-Path $proj "build_friend"
+    $apkName = "AnimaCockpit_Friend.apk"
+    $verName = "$baseVerName-friend"
+    if (-not $DefaultUrl) { $DefaultUrl = "http://10.126.126.1:8199/anima-mobile" }
+    $defaultPort = 8199
+    $prefKey = "friend_server_url"
+    $offlineTitle = '\u672a\u8fde\u4e0a Anima \u670d\u52a1'
+    $offlineHint = '\u8bf7\u786e\u8ba4\u624b\u673a\u7aef\u7ec4\u7f51\u5df2\u5f00\u542f\u8fde\u63a5\uff0c\u4e14\u4e3b\u673a\u7aef\u670d\u52a1\u5728\u7ebf\u3002'
+    $settingsTitle = 'Anima \u670b\u53cb\u7248\u8fde\u63a5\u8bbe\u7f6e'
+    $settingsHint = '\u586b\u5165\u670b\u53cb\u4e13\u5c5e\u670d\u52a1\u5730\u5740\uff08\u7559\u7a7a\u4fdd\u5b58\u6062\u590d\u9ed8\u8ba4 ' + $DefaultUrl + '\uff09\uff1a'
+} else {
+    $build = Join-Path $proj "build"
+    $apkName = "AnimaCockpit.apk"
+    $verName = $baseVerName
+    if (-not $DefaultUrl) { $DefaultUrl = "http://192.168.1.100:8188/anima-mobile" }
+    $defaultPort = 8188
+    $prefKey = "server_url"
+    $offlineTitle = '\u672a\u8fde\u4e0a ComfyUI'
+    $offlineHint = '\u8bf7\u786e\u8ba4\u7535\u8111\u7aef ComfyUI \u5df2\u542f\u52a8\u4e14\u5f00\u542f\u5c40\u57df\u7f51\u76d1\u542c\uff08--listen\uff09\uff0c\u624b\u673a\u4e0e\u7535\u8111\u5728\u540c\u4e00 Wi-Fi \u4e0b\u3002'
+    $settingsTitle = 'Anima \u9a7e\u9a76\u8231\u8fde\u63a5\u8bbe\u7f6e'
+    $settingsHint = '\u586b\u5165\u7535\u8111\u5c40\u57df\u7f51 IP \u6216\u5b8c\u6574\u5730\u5740\uff08\u5982 192.168.1.100 \u6216 http://192.168.1.100:8188/anima-mobile\uff09\uff1a'
+}
+
 $genJava = Join-Path $build "gen"
 $classes = Join-Path $build "classes"
 $dexOut = Join-Path $build "dex"
@@ -32,14 +65,39 @@ if ($JdkRoot -and (Test-Path $JdkRoot)) {
 Remove-Item $build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $build, $genJava, $classes, $dexOut | Out-Null
 
-Write-Host "[1/6] Compiling resources with aapt2..."
+$manifestFlavor = $manifestRaw `
+    -replace 'android:versionCode="[^"]*"', ('android:versionCode="' + $verCode + '"') `
+    -replace 'android:versionName="[^"]*"', ('android:versionName="' + $verName + '"')
+$manifestOut = Join-Path $build "AndroidManifest.xml"
+[System.IO.File]::WriteAllText($manifestOut, $manifestFlavor, $utf8NoBom)
+
+$flavorDir = Join-Path $genJava "com\anima\cockpit"
+New-Item -ItemType Directory -Force -Path $flavorDir | Out-Null
+$flavorJava = @"
+package com.anima.cockpit;
+
+final class BuildFlavor {
+    static final boolean IS_FRIEND_EDITION = $($isFriend.ToString().ToLower());
+    static final String VERSION_NAME = "$verName";
+    static final String DEFAULT_URL = "$DefaultUrl";
+    static final int DEFAULT_PORT = $defaultPort;
+    static final String PREF_KEY_SERVER_URL = "$prefKey";
+    static final String OFFLINE_TITLE = "$offlineTitle";
+    static final String OFFLINE_HINT = "$offlineHint";
+    static final String SETTINGS_TITLE = "$settingsTitle";
+    static final String SETTINGS_HINT = "$settingsHint";
+}
+"@
+[System.IO.File]::WriteAllText((Join-Path $flavorDir "BuildFlavor.java"), $flavorJava, $utf8NoBom)
+
+Write-Host "[1/6] Compiling resources with aapt2 ($Edition)..."
 & (Join-Path $bt "aapt2.exe") compile --dir (Join-Path $proj "res") -o (Join-Path $build "res.zip")
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
 
 Write-Host "[2/6] Linking APK & generating R.java..."
 & (Join-Path $bt "aapt2.exe") link `
     -I $platformJar `
-    --manifest (Join-Path $proj "AndroidManifest.xml") `
+    --manifest $manifestOut `
     --java $genJava `
     --min-sdk-version 24 `
     --target-sdk-version 34 `
@@ -61,6 +119,7 @@ $classFiles = @(Get-ChildItem $classes -Recurse -Filter "*.class" | ForEach-Obje
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
 Write-Host "[5/6] Packing classes.dex and aligning APK..."
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open((Join-Path $build "unaligned.apk"), [System.IO.Compression.ZipArchiveMode]::Update)
 try {
@@ -88,7 +147,7 @@ if (-not (Test-Path $KeystorePath)) {
     if ($LASTEXITCODE -ne 0) { throw "keytool failed" }
 }
 
-$finalApk = Join-Path $build "AnimaCockpit.apk"
+$finalApk = Join-Path $build $apkName
 & (Join-Path $bt "apksigner.bat") sign `
     --v1-signing-enabled true `
     --v2-signing-enabled true `
@@ -103,4 +162,4 @@ if ($LASTEXITCODE -ne 0) { throw "apksigner failed" }
 
 & (Join-Path $bt "apksigner.bat") verify --verbose $finalApk
 $apkItem = Get-Item $finalApk
-Write-Host "BUILD_SUCCESS: $($apkItem.FullName) ($([math]::Round($apkItem.Length / 1KB, 1)) KB)"
+Write-Host "BUILD_SUCCESS ($Edition): $($apkItem.FullName) ($([math]::Round($apkItem.Length / 1KB, 1)) KB)"

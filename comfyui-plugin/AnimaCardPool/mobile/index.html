@@ -981,6 +981,31 @@
       background: rgba(30, 51, 86, 0.88);
       color: #d3e3fd;
     }
+    .g-src-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(15, 76, 65, 0.86);
+      color: #a7f3d0;
+      backdrop-filter: blur(4px);
+    }
+    .g-src-badge.is-temp {
+      background: rgba(58, 36, 92, 0.86);
+      color: #e9d5ff;
+    }
+    .gal-source-bar {
+      padding: 0 12px 6px;
+      gap: 6px;
+    }
+    .gal-source-bar .seg-btn {
+      height: 32px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
     .g-tile-foot {
       padding: 6px 8px;
       display: flex;
@@ -1041,8 +1066,8 @@
       flex-shrink: 0;
       padding: 0 14px 10px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
     }
     .sub-pill {
       height: 32px;
@@ -1050,8 +1075,10 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sub);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
+      padding: 0 2px;
+      white-space: nowrap;
       cursor: pointer;
     }
     .sub-pill.active {
@@ -1065,6 +1092,10 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    .craft-scroll > *,
+    .sheet-body > * {
+      flex-shrink: 0;
     }
     .m-card {
       background: var(--surface);
@@ -1174,6 +1205,95 @@
       outline: none;
     }
     .m-input:focus { border-color: var(--primary); }
+
+    .choice-chip.is-selected {
+      box-shadow: inset 0 0 0 1.5px var(--primary);
+    }
+    .inline-form-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--surface-hi);
+      border: 1px solid var(--border-strong);
+    }
+    .inline-form-row .m-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    .inline-manage-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .inline-manage-sel {
+      flex: 1 1 110px;
+      min-width: 0;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-hi);
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 8px;
+      outline: none;
+    }
+    .inline-manage-sel:focus { border-color: var(--primary); }
+    .inline-manage-label {
+      flex: 1 1 100px;
+      min-width: 0;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .inline-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-hi);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .inline-btn:active { opacity: 0.78; }
+    .inline-btn.pri {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .inline-btn.amber {
+      background: var(--amber-bg);
+      border-color: transparent;
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .inline-btn.danger {
+      color: var(--red);
+      border-color: var(--red-bg);
+      background: var(--red-bg);
+    }
+    .inline-btn.danger.armed {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 600;
+    }
 
     .role-grid {
       display: grid;
@@ -1531,6 +1651,409 @@
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.16);
       flex-shrink: 0;
+    }
+
+    /* ── 全局服装库 ── */
+    .outfit-ov-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .picker-trigger {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-hi);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .picker-trigger:active { opacity: 0.85; }
+    .picker-trigger.is-set {
+      background: var(--pri-cont);
+      border-color: var(--primary);
+    }
+    .picker-trigger-main {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .picker-trigger-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+    .picker-trigger.is-set .picker-trigger-lbl {
+      color: var(--on-pri-cont);
+      opacity: 0.8;
+    }
+    .picker-trigger-val {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+    .picker-trigger.is-set .picker-trigger-val {
+      color: var(--on-pri-cont);
+      font-weight: 600;
+    }
+    .picker-trigger-arw {
+      font-size: 15px;
+      line-height: 1;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .picker-trigger.is-set .picker-trigger-arw {
+      color: var(--on-pri-cont);
+    }
+    .outfit-ov-lbl {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+    .outfit-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+    }
+    .outfit-switch-txt {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .outfit-switch-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .outfit-switch-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+    .outfit-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .outfit-lib-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-hi);
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .outfit-lib-card.active {
+      border-color: var(--primary);
+      background: var(--pri-cont);
+    }
+    .outfit-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .outfit-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .outfit-det-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 18, 24, 0.72);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .outfit-det-btn.on {
+      background: var(--primary);
+      color: var(--on-pri);
+    }
+    .outfit-on-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--on-pri);
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .outfit-det-box {
+      padding: 0 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+      padding-top: 6px;
+    }
+    .outfit-det-note {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+    .outfit-det-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .outfit-det-tag {
+      font-size: 10px;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    /* ── 15 段落与具体词条权重树 ── */
+    .wtree-sec {
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .wtree-sec.is-off {
+      opacity: 0.72;
+    }
+    .wtree-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .wtree-hd-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .wtree-arw {
+      font-size: 10px;
+      color: var(--text-muted);
+      width: 12px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .wtree-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wtree-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .wtree-badge.pri {
+      background: var(--pri-cont);
+      color: var(--on-pri-cont);
+    }
+    .wtree-badge.red {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .wtree-body {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-hi);
+    }
+    .wtree-field {
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wtree-field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wtree-field-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+    }
+    .wtree-field-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .wtree-pick-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-hi);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .wtree-pick-btn.has-tuned {
+      background: var(--pri-cont);
+      border-color: transparent;
+      color: var(--on-pri-cont);
+      font-weight: 600;
+    }
+    .wtree-seg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .wtree-seg .wtree-wbtn {
+      height: 28px;
+      border-radius: 8px;
+      font-size: 11.5px;
+    }
+    .wtree-wgrp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .wtree-wbtn {
+      height: 28px;
+      min-width: 30px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-hi);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .wtree-wbtn.is-zero {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+      font-weight: 600;
+    }
+    .wtree-wbtn.is-def {
+      background: var(--surface-top);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .wtree-wbtn.is-hi {
+      background: var(--pri-cont);
+      border-color: var(--primary);
+      color: var(--on-pri-cont);
+      font-weight: 600;
+    }
+    .wtree-wbtn.is-force {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .wtree-opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wtree-opt-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--surface-hi);
+      border: 1px solid transparent;
+    }
+    .wtree-opt-row.is-tuned {
+      border-color: var(--border-strong);
+      background: var(--surface-top);
+    }
+    .wtree-opt-txt {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .wtree-opt-zh {
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 500;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .wtree-opt-en {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+      word-break: break-all;
+    }
+    .sheet-sec-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: -6px;
     }
 
     /* LoRA 卡片行 + Material Switch */
@@ -2303,18 +2826,24 @@
     </div>
   </section>
 
-  <!-- ═══ Tab 2: ANIMA12 图库 ═══ -->
+  <!-- ═══ Tab 2: ANIMA12 & 朋友出图库 ═══ -->
   <section class="tab-view" id="viewGallery">
     <header class="search-header">
       <div class="m3-searchbar">
         <span id="galSearchIcon" style="color:var(--text-muted);display:flex;"></span>
-        <input id="galSearchInput" type="search" placeholder="搜索 ANIMA12 文件名 / 日期..." />
+        <input id="galSearchInput" type="search" placeholder="搜索图库文件名 / 日期..." />
         <button class="icon-btn" id="galSearchClear" type="button" style="display:none;width:28px;height:28px;" aria-label="清空搜索"></button>
         <button class="icon-btn accent" id="galFilterBtn" type="button" style="width:32px;height:32px;" aria-label="高级筛选">
           <span class="filter-dot" id="galFilterDot"></span>
         </button>
       </div>
     </header>
+
+    <div class="seg-bar gal-source-bar" id="galSourceBar">
+      <button class="seg-btn active" data-gsrc="all" type="button">全部</button>
+      <button class="seg-btn" data-gsrc="mine" type="button">我的</button>
+      <button class="seg-btn" data-gsrc="friends" type="button">朋友</button>
+    </div>
 
     <div class="chip-strip-wrap" id="galQuickStrip">
       <div class="chip-row" id="galQuickRow"></div>
@@ -2345,10 +2874,11 @@
     </div>
 
     <div class="sub-pill-bar" id="promptSubBar" style="display:none;">
-      <button class="sub-pill active" data-sub="basic" type="button">基础预设</button>
+      <button class="sub-pill active" data-sub="basic" type="button">基础</button>
       <button class="sub-pill" data-sub="roles" type="button">角色</button>
-      <button class="sub-pill" data-sub="scenes" type="button">场景卡片</button>
-      <button class="sub-pill" data-sub="sections" type="button">15 段落</button>
+      <button class="sub-pill" data-sub="outfits" type="button">服装库</button>
+      <button class="sub-pill" data-sub="scenes" type="button">场景</button>
+      <button class="sub-pill" data-sub="sections" type="button">词条</button>
     </div>
 
     <div class="scroll-body craft-scroll" id="craftScroll"></div>
@@ -2523,6 +3053,13 @@
     { id: "nl_block", title: "15. 自然语言补位" },
   ];
 
+  const DEFAULT_LORA_RECIPE_ITEMS = [
+    { name: "BlueArchiveStyleB1", strength: 0.85, clipStrength: 0.85 },
+    { name: "Luminous Anime  Anima Style C LoRAv1.1_anima_sun", strength: 0.25, clipStrength: 0.25 },
+    { name: "basic hands", strength: 0.5, clipStrength: 0.5 },
+    { name: "anima_footRepair_v2", strength: 0.65, clipStrength: 0.65 },
+  ];
+
   const S = {
     theme: localStorage.getItem("anima_m3_theme") === "light" ? "light" : "dark",
     activeTab: "pool",     // pool | gallery | craft
@@ -2537,6 +3074,17 @@
     lanUrls: [],
     localUrl: "",
     listenEnabled: false,
+    defaultLoraItems: DEFAULT_LORA_RECIPE_ITEMS.map((x) => ({ ...x })),
+    // 预设 / LoRA 配方内联编辑态
+    presetFormOpen: false,
+    presetFormDraft: "",
+    presetDelArmed: "",
+    presetDelTimer: null,
+    selectedRecipeId: "",
+    recipeFormMode: null,  // null | "create" | "rename"
+    recipeFormDraft: "",
+    recipeDelArmedId: "",
+    recipeDelTimer: null,
     recipes: [],
     presets: [],
     favRoles: [],
@@ -2551,6 +3099,24 @@
     scenesData: null,
     favScenes: new Set(),
     sectionsList: FALLBACK_SECTIONS,
+    tagCapChoices: ["自动", "16", "20", "24", "28", "32", "36", "40", "48"],
+    drySkinGroups: [],
+    poolsData: null,
+    poolsLoading: false,
+    outfitLib: null,
+    outfitLibLoading: false,
+    outfitLibCat: "",
+    outfitLibQuery: "",
+    outfitLibShowThumb: localStorage.getItem("anima_m3_outfit_thumb") !== "0",
+    outfitLibOpenIds: new Set(),
+    outfitLibLimit: 24,
+    overrideSheetField: "",    // "socks" | "shoes"
+    overrideSheetQuery: "",
+    treeQuery: "",
+    treeOpenSecs: new Set(["cloth_sfw"]),
+    fieldSheetKey: "",
+    fieldSheetQuery: "",
+    fieldSheetFilter: "all",   // all | tuned | sfw | nsfw
     // 抽卡池筛选
     tierFilter: "all",     // all | 4k | orig | selected
     ratioFilter: "all",
@@ -2569,6 +3135,8 @@
     // 图库状态
     galleryItems: [],
     galleryFacets: { folders: [], tiers: {}, ratios: {}, prefixes: [] },
+    galleryCounts: { mine: 0, friends: 0, all: 0 },
+    gallerySource: ["all", "mine", "friends"].includes(localStorage.getItem("anima_m3_gal_source")) ? localStorage.getItem("anima_m3_gal_source") : "all",
     galleryLoaded: false,
     galleryLoading: false,
     galleryFolder: "all",
@@ -2600,7 +3168,42 @@
     lbDelTimer: null,
     _hideMissingTimer: null,
     _wsConnected: false,
+    // 权限与双空间隔离（admin 主人完全权限 / guest 朋友独立隔离空间）
+    role: "admin",
+    poolId: 1,
+    permissions: {
+      gallery: true,
+      edit_recipes: true,
+      edit_wardrobe_prefs: true,
+      admin_panel: true,
+      show_lan_urls: true,
+    },
+    friendGateway: null,
+    maxDrawCount: 16,
   };
+
+  function isGuestMode() {
+    return S.role === "guest";
+  }
+
+  function applyRoleUI() {
+    const allowGallery = Boolean(S.permissions?.gallery);
+    const galBtn = document.querySelector('.nav-btn[data-nav="gallery"]');
+    if (galBtn) galBtn.style.display = allowGallery ? "" : "none";
+    const galView = $("viewGallery");
+    if (galView && !allowGallery) {
+      galView.classList.remove("active");
+      galView.style.display = "none";
+    }
+    const syncPill = $("craftSyncPill");
+    if (syncPill) {
+      const sp = syncPill.querySelector("span:last-child");
+      if (sp) sp.textContent = isGuestMode() ? "独立访客池" : "桌面同步";
+    }
+    if (!allowGallery && S.activeTab === "gallery") {
+      setActiveTab("pool");
+    }
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -2740,8 +3343,16 @@
     return `/anima-mobile/download?${q.toString()}`;
   }
 
-  function thumbUrl(relPath, w = 360) {
-    return `/anima-mobile/thumb?path=${encodeURIComponent(relPath)}&w=${w}`;
+  function getGalleryItemKey(item) {
+    if (!item) return "";
+    return item.uid || `${item.source || "mine"}:${item.rel_path || ""}`;
+  }
+
+  function thumbUrl(itemOrPath, w = 360) {
+    const isObj = itemOrPath && typeof itemOrPath === "object";
+    const relPath = isObj ? (itemOrPath.rel_path || "") : String(itemOrPath || "");
+    const src = isObj ? (itemOrPath.source || "mine") : "mine";
+    return `/anima-mobile/thumb?source=${encodeURIComponent(src)}&path=${encodeURIComponent(relPath)}&w=${w}`;
   }
 
   function formatBytes(bytes) {
@@ -2861,7 +3472,8 @@
 
   // ── 一级底部导航切换 ──
   function setActiveTab(tab) {
-    const next = (tab === "gallery" || tab === "craft") ? tab : "pool";
+    let next = (tab === "gallery" || tab === "craft") ? tab : "pool";
+    if (next === "gallery" && !S.permissions?.gallery) next = "pool";
     if (S.activeTab !== next) haptic(8);
     S.activeTab = next;
     $("viewPool").classList.toggle("active", next === "pool");
@@ -2877,7 +3489,11 @@
       if (!S.galleryLoaded && !S.galleryLoading) loadGallery(false);
       else renderGallery();
     } else if (next === "craft") {
-      if (S.craftTab === "prompt" && S.promptSub === "scenes" && !S.scenesData) loadScenes();
+      if (S.craftTab === "prompt") {
+        if (S.promptSub === "scenes" && !S.scenesData) loadScenes();
+        else if (S.promptSub === "outfits") { loadOutfitLibrary(true); if (!S.poolsData) loadPools(); }
+        else if (S.promptSub === "sections" && !S.poolsData) loadPools();
+      }
       renderCraft();
     }
     syncSystemBars();
@@ -2891,13 +3507,19 @@
     const fill = $("progFill");
     const stopBtn = $("stopBtn");
     const a = S.active || {};
-    const busy = Boolean(a.running_prompt_id) || (a.queue_remaining > 0);
+    const busyOther = Boolean(a.busy_other);
+    const busy = Boolean(a.running_prompt_id) || (a.queue_remaining > 0) || busyOther;
 
-    stopBtn.style.display = busy ? "inline-flex" : "none";
+    stopBtn.style.display = (Boolean(a.running_prompt_id) || a.queue_remaining > 0) ? "inline-flex" : "none";
     pill.className = "status-pill " + (busy ? "busy" : S._wsConnected ? "ok" : "err");
 
-    if (a.running_prompt_id) {
-      const kindTxt = a.kind === "upscale" ? "4K" : a.kind === "draw" ? "抽卡" : "运行";
+    if (busyOther) {
+      track.classList.remove("show");
+      fill.style.width = "0%";
+      $("liveThumb").classList.remove("show");
+      txt.textContent = a.queue_remaining > 0 ? `主机出图中 · 排${a.queue_remaining}` : "主机出图中";
+    } else if (a.running_prompt_id) {
+      const kindTxt = a.busy_guest ? "朋友出图" : (a.kind === "upscale" ? "4K" : a.kind === "draw" ? "抽卡" : "运行");
       const batchTxt = a.batch_total > 1 ? ` ${a.batch_index}/${a.batch_total}` : "";
       const stepTxt = a.max_steps > 0 ? ` ${a.step}/${a.max_steps}` : "";
       txt.textContent = `${kindTxt}${batchTxt}${stepTxt}`;
@@ -2929,6 +3551,329 @@
       .trim() || String(raw || "");
   }
 
+  function getActiveLoraItems() {
+    const out = [];
+    for (const cat of S.config?.lora_categories?.categories || []) {
+      for (const it of cat.items || []) {
+        if (it.active) {
+          const st = Number(it.strength ?? 1.0);
+          out.push({
+            name: String(it.name || ""),
+            strength: st,
+            clipStrength: Number(it.clipStrength ?? st),
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function isLoraRecipeMatched(recipeItems, activeItems) {
+    const rItems = Array.isArray(recipeItems) ? recipeItems : [];
+    const aItems = Array.isArray(activeItems) ? activeItems : [];
+    if (rItems.length !== aItems.length) return false;
+    const aMap = new Map();
+    for (const it of aItems) {
+      aMap.set(String(it.name || "").trim().toLowerCase(), it);
+    }
+    for (const rit of rItems) {
+      const hit = aMap.get(String(rit.name || "").trim().toLowerCase());
+      if (!hit) return false;
+      if (Math.abs((Number(hit.strength) || 0) - (Number(rit.strength) || 0)) >= 0.005) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function applyLoraItemsList(targetItems) {
+    const tMap = new Map(
+      (targetItems || []).map((it) => [String(it.name || "").trim().toLowerCase(), it])
+    );
+    let matchedCount = 0;
+    for (const cat of S.config?.lora_categories?.categories || []) {
+      for (const it of cat.items || []) {
+        const hit = tMap.get(String(it.name || "").trim().toLowerCase());
+        if (hit) {
+          it.active = true;
+          const st = Number(hit.strength ?? it.strength ?? 1.0);
+          it.strength = st;
+          it.clipStrength = Number(hit.clipStrength ?? st);
+          matchedCount += 1;
+        } else {
+          it.active = false;
+        }
+      }
+    }
+    return matchedCount;
+  }
+
+  function nextDefaultRecipeName() {
+    const used = new Set((S.recipes || []).map((r) => String(r.name || "").trim()));
+    let idx = 1;
+    while (used.has(`配方${idx}`)) idx += 1;
+    return `配方${idx}`;
+  }
+
+  function nextDefaultPresetName() {
+    const used = new Set((S.presets || []).map((p) => String(p.name || "").trim()));
+    let idx = 1;
+    while (used.has(`预设${idx}`)) idx += 1;
+    return `预设${idx}`;
+  }
+
+  function collectWardrobePresetData(w) {
+    let weightsObj = { sections: {}, fields: {}, options: {} };
+    try {
+      const parsed = typeof w.weights_json === "string"
+        ? JSON.parse(w.weights_json || "{}")
+        : (w.weights_json || {});
+      if (parsed && typeof parsed === "object") {
+        weightsObj = {
+          sections: { ...(parsed.sections || {}) },
+          fields: { ...(parsed.fields || {}) },
+          options: { ...(parsed.options || {}) },
+        };
+      }
+    } catch (_) {}
+    const bp = Number(w.base_prob);
+    return {
+      level: String(w.nsfw_level || "suggestive"),
+      weights: weightsObj,
+      selected_roles: String(w.selected_roles || ""),
+      role_works: String(w.role_works || ""),
+      role_fav_only: Boolean(w.role_fav_only),
+      tag_cap: String(w.tag_cap || "自动"),
+      base_prob: Number.isFinite(bp) && bp > 0 ? bp : 0.65,
+      appearance_follow: true,
+      hair_follow: true,
+      extra_body: String(w.extra_body || ""),
+      force_role: "",
+      breast_size: String(w.breast_size || "不指定"),
+      outfit_style: String(w.outfit_style || "随机"),
+      role_pick: w.role_pick !== false,
+      scene_pick: Boolean(w.scene_pick),
+      dry_skin_filter: Boolean(w.dry_skin_filter),
+      dry_skin_groups: "",
+      dry_skin_tags: String(w.dry_skin_tags || ""),
+      duo_role_fill: true,
+      pick_pool_mode: String(w.pick_pool_mode || ""),
+      pick_pool_ids: String(w.pick_pool_ids || ""),
+      disabled_sections: String(w.disabled_sections || ""),
+      big_breasts: false,
+    };
+  }
+
+  function resetWardrobeToEmptyPreset(w) {
+    w.preset_name = "";
+    w.nsfw_level = "suggestive";
+    w.tag_cap = "自动";
+    w.base_prob = 0.65;
+    w.outfit_style = "随机";
+    w.breast_size = "不指定";
+    w.selected_roles = "";
+    w.role_works = "";
+    w.role_fav_only = false;
+    w.role_pick = true;
+    w.scene_pick = false;
+    w.disabled_sections = "";
+    w.lock_fields = "";
+    w.weights_json = "{}";
+    w.extra_body = "";
+    w.dry_skin_filter = false;
+    w.dry_skin_tags = "";
+    w.pick_pool_mode = "";
+    w.pick_pool_ids = "";
+  }
+
+  function applyWardrobePresetData(w, presetName, pd) {
+    const data = pd || {};
+    w.preset_name = String(presetName || "");
+    w.nsfw_level = String(data.level || "suggestive");
+    if (data.weights !== undefined) {
+      w.weights_json = typeof data.weights === "string"
+        ? (data.weights || "{}")
+        : JSON.stringify(data.weights || {});
+    } else {
+      w.weights_json = "{}";
+    }
+    w.selected_roles = "selected_roles" in data ? String(data.selected_roles || "") : "";
+    w.role_works = "role_works" in data ? String(data.role_works || "") : "";
+    w.outfit_style = "outfit_style" in data ? String(data.outfit_style || "随机") : "随机";
+    w.breast_size = "breast_size" in data ? String(data.breast_size || "不指定") : "不指定";
+    w.tag_cap = "tag_cap" in data ? String(data.tag_cap || "自动") : "自动";
+    const bp = Number(data.base_prob);
+    w.base_prob = Number.isFinite(bp) && bp > 0 ? bp : 0.65;
+    w.role_fav_only = isGuestMode() ? false : ("role_fav_only" in data ? Boolean(data.role_fav_only) : false);
+    w.role_pick = "role_pick" in data ? Boolean(data.role_pick) : true;
+    w.scene_pick = "scene_pick" in data ? Boolean(data.scene_pick) : false;
+    w.disabled_sections = "disabled_sections" in data ? String(data.disabled_sections || "") : "";
+    w.extra_body = "extra_body" in data ? String(data.extra_body || "") : "";
+    w.dry_skin_filter = "dry_skin_filter" in data ? Boolean(data.dry_skin_filter) : false;
+    w.dry_skin_tags = "dry_skin_tags" in data ? String(data.dry_skin_tags || "") : "";
+    w.pick_pool_mode = "pick_pool_mode" in data ? String(data.pick_pool_mode || "") : "";
+    w.pick_pool_ids = "pick_pool_ids" in data ? String(data.pick_pool_ids || "") : "";
+  }
+
+  function getWeightsObj(w) {
+    const out = { sections: {}, fields: {}, options: {} };
+    if (!w) return out;
+    try {
+      const raw = typeof w.weights_json === "string"
+        ? JSON.parse(w.weights_json || "{}")
+        : (w.weights_json || {});
+      if (raw && typeof raw === "object") {
+        if (raw.sections && typeof raw.sections === "object") out.sections = { ...raw.sections };
+        if (raw.fields && typeof raw.fields === "object") out.fields = { ...raw.fields };
+        if (raw.options && typeof raw.options === "object") {
+          for (const [fk, bag] of Object.entries(raw.options)) {
+            if (bag && typeof bag === "object") out.options[fk] = { ...bag };
+          }
+        }
+        // 保留其他透传元数据键（如 _autoLevel）
+        for (const [k, v] of Object.entries(raw)) {
+          if (k !== "sections" && k !== "fields" && k !== "options") out[k] = v;
+        }
+      }
+    } catch (_) {}
+    // 兼容把 disabled_sections 合并进 sections[id] = 0
+    for (const sid of String(w.disabled_sections || "").split(",").map((s) => s.trim()).filter(Boolean)) {
+      if (out.sections[sid] === undefined) out.sections[sid] = 0;
+    }
+    return out;
+  }
+
+  function setWeightVal(bag, key, raw) {
+    const f = Number(raw);
+    if (!Number.isFinite(f)) {
+      delete bag[key];
+      return;
+    }
+    const clamped = Math.max(0, Math.min(3, f));
+    if (Math.abs(clamped - 1) < 1e-9) delete bag[key];
+    else bag[key] = Math.round(clamped * 1000) / 1000;
+  }
+
+  function saveWeightsObj(w, obj) {
+    // 清理空 options 桶
+    const cleanOpts = {};
+    for (const [fk, bag] of Object.entries(obj.options || {})) {
+      if (!bag || typeof bag !== "object") continue;
+      const nb = {};
+      for (const [ok, ov] of Object.entries(bag)) {
+        const f = Number(ov);
+        if (Number.isFinite(f) && Math.abs(f - 1) >= 1e-9) nb[ok] = Math.round(Math.max(0, Math.min(3, f)) * 1000) / 1000;
+      }
+      if (Object.keys(nb).length) cleanOpts[fk] = nb;
+    }
+    const cleanSecs = {};
+    for (const [sk, sv] of Object.entries(obj.sections || {})) {
+      const f = Number(sv);
+      if (Number.isFinite(f) && Math.abs(f - 1) >= 1e-9) cleanSecs[sk] = Math.round(Math.max(0, Math.min(3, f)) * 1000) / 1000;
+    }
+    const cleanFields = {};
+    for (const [fk, fv] of Object.entries(obj.fields || {})) {
+      const f = Number(fv);
+      if (Number.isFinite(f) && Math.abs(f - 1) >= 1e-9) cleanFields[fk] = Math.round(Math.max(0, Math.min(3, f)) * 1000) / 1000;
+    }
+    const payload = { ...obj, sections: cleanSecs, fields: cleanFields, options: cleanOpts };
+    w.weights_json = JSON.stringify(payload);
+    // 同步维护 disabled_sections（权重为 0 的段）
+    const knownSecs = (S.poolsData?.sections || S.sectionsList || []).map((s) => s.id);
+    const offList = [];
+    for (const sid of knownSecs) {
+      if (Number(cleanSecs[sid] ?? 1) === 0) offList.push(sid);
+    }
+    for (const [sid, sv] of Object.entries(cleanSecs)) {
+      if (Number(sv) === 0 && !offList.includes(sid)) offList.push(sid);
+    }
+    w.disabled_sections = offList.join(",");
+  }
+
+  function countTunedWeights(wObj) {
+    let n = 0;
+    n += Object.keys(wObj.sections || {}).length;
+    n += Object.keys(wObj.fields || {}).length;
+    for (const bag of Object.values(wObj.options || {})) {
+      if (bag && typeof bag === "object") n += Object.keys(bag).length;
+    }
+    return n;
+  }
+
+  function findPoolField(fieldKey) {
+    for (const sec of S.poolsData?.sections || []) {
+      for (const f of sec.fields || []) {
+        if (f.key === fieldKey) return f;
+      }
+    }
+    return null;
+  }
+
+  function getOverrideDisplayLabel(field, val) {
+    const v = String(val || "");
+    if (!v) return "跟随服装库";
+    if (field === "socks" && v === "barefoot") return "不穿 · 裸足";
+    if (field === "shoes" && v === "bare feet") return "不穿 · 赤足";
+    const fld = findPoolField(field);
+    const hit = (fld?.opts || []).find((o) => o.en === v);
+    return hit ? (hit.zh || hit.en) : v;
+  }
+
+  function mkWeightGroup(curVal, onPick, fullWidth = false) {
+    const grp = document.createElement("div");
+    grp.className = fullWidth ? "wtree-seg" : "wtree-wgrp";
+    const curN = curVal === undefined ? 1 : Number(curVal);
+    const defs = fullWidth
+      ? [[0, "禁 · 0", "is-zero"], [1, "默 · 1", "is-def"], [2, "偏 · 2", "is-hi"], [3, "必 · 3", "is-force"]]
+      : [[0, "禁", "is-zero"], [1, "默", "is-def"], [2, "偏", "is-hi"], [3, "必", "is-force"]];
+    for (const [val, lbl, cls] of defs) {
+      const b = document.createElement("button");
+      b.type = "button";
+      const isAct = Number.isFinite(curN) && Math.abs(curN - val) < 0.05;
+      b.className = "wtree-wbtn" + (isAct ? " " + cls : "");
+      b.textContent = lbl;
+      b.onclick = (ev) => {
+        ev.stopPropagation();
+        haptic(6);
+        onPick(val);
+      };
+      grp.appendChild(b);
+    }
+    return grp;
+  }
+
+  async function applyPoolOptionWeight(fieldObj, optObj, val) {
+    const w = S.config?.wardrobe;
+    if (!w || !fieldObj || !optObj) return;
+    const wObj = getWeightsObj(w);
+    const fk = fieldObj.key;
+    if (!wObj.options[fk]) wObj.options[fk] = {};
+    const bag = wObj.options[fk];
+    let mutexNote = "";
+    if (val >= 3) {
+      const dropped = [];
+      for (const [enKey, ov] of Object.entries(bag)) {
+        if (enKey !== optObj.en && Number(ov) >= 3) {
+          delete bag[enKey];
+          const hit = (fieldObj.opts || []).find((x) => x.en === enKey);
+          dropped.push(hit?.zh || enKey);
+        }
+      }
+      if (dropped.length) {
+        mutexNote = `（原必现「${dropped.join("、")}」已降回默认）`;
+      }
+    }
+    setWeightVal(bag, optObj.en, val);
+    if (!Object.keys(bag).length) delete wObj.options[fk];
+    saveWeightsObj(w, wObj);
+    await saveConfig();
+    renderSummaryPill();
+    renderCraft();
+    if (S.openSheet === "field_options") renderBottomSheet();
+    const labelMap = { 0: "已禁用", 1: "已恢复默认", 2: "已设为偏好", 3: "已设为必现" };
+    showToast(`${labelMap[val] || "已更新"}「${optObj.zh || optObj.en}」${mutexNote}`);
+  }
+
   function renderSummaryPill() {
     const box = $("recipeTags");
     if (!box) return;
@@ -2942,22 +3887,27 @@
     // 1. 画幅 + 抽卡数
     tags.push({ text: `${c.ratio_key || "9:20"} · ${c.draw_count || 2}张`, cls: "" });
 
-    // 2. 风格 LoRA（可读名称，不被强行截断）
-    const activeLoras = (c.lora_categories?.categories || [])
-      .flatMap((cat) => cat.items || [])
-      .filter((it) => it.active);
-    if (activeLoras.length) {
+    // 2. 风格 LoRA（优先显示命中的配方名）
+    const activeLoras = getActiveLoraItems();
+    const hitSavedRecipe = (S.recipes || []).find((r) => isLoraRecipeMatched(r.items, activeLoras));
+    const hitDefaultRecipe = !hitSavedRecipe && isLoraRecipeMatched(S.defaultLoraItems, activeLoras);
+    if (hitSavedRecipe) {
+      tags.push({ text: hitSavedRecipe.name.slice(0, 18), cls: "muted" });
+    } else if (hitDefaultRecipe) {
+      tags.push({ text: "默认配方", cls: "muted" });
+    } else if (activeLoras.length) {
       const mainName = cleanLoraDisplayName(activeLoras[0].name).slice(0, 18);
       const extra = activeLoras.length > 1 ? ` +${activeLoras.length - 1}` : "";
       tags.push({ text: `${mainName}${extra}`, cls: "muted" });
     } else {
-      tags.push({ text: "底模直出", cls: "muted" });
+      tags.push({ text: "纯底模", cls: "muted" });
     }
 
     // 3. 角色 / 作品池 / 预设皮肤
     const w = c.wardrobe || {};
     const lockedRoles = parseRoleList(w.selected_roles);
     const lockedWorks = parseWorkList(w.role_works);
+    let hasCharSkin = false;
     if (w.role_pick === false) {
       tags.push({ text: "无角色", cls: "muted" });
     } else if (lockedRoles.length === 1) {
@@ -2966,6 +3916,7 @@
       tags.push({ text: nm, cls: "accent" });
       const ost = getCharOutfitState(lockedRoles[0]);
       if (ost.activeItem) {
+        hasCharSkin = true;
         const skinLabel = (ost.activeItem.name || "预设皮肤").slice(0, 10);
         tags.push({ text: skinLabel, cls: "skin" });
       }
@@ -2977,6 +3928,17 @@
       tags.push({ text: `作品池 · ${lockedWorks.length}部`, cls: "accent" });
     } else {
       tags.push({ text: "随机角色", cls: "muted" });
+    }
+
+    // 4. 全局服装库状态（未启用角色专属皮肤时显示）
+    if (!hasCharSkin && S.outfitLib) {
+      const pool = S.outfitLib.pool || {};
+      if (pool.on) {
+        tags.push({ text: `服装池 · ${pool.count || 0}套`, cls: "skin" });
+      } else if (S.outfitLib.active) {
+        const hit = (S.outfitLib.outfits || []).find((o) => o.id === S.outfitLib.active);
+        if (hit) tags.push({ text: `服装 · ${(hit.zh || hit.id).slice(0, 10)}`, cls: "skin" });
+      }
     }
 
     box.innerHTML = "";
@@ -3601,23 +4563,91 @@
     }
   }
 
-  // ── Tab 2: ANIMA12 图库 ──
+  // ── Tab 2: ANIMA12 & 朋友出图库 ──
+  function getSourceGalleryItems() {
+    if (S.gallerySource === "mine") {
+      return S.galleryItems.filter((it) => it.owner_group !== "friends");
+    }
+    if (S.gallerySource === "friends") {
+      return S.galleryItems.filter((it) => it.owner_group === "friends");
+    }
+    return S.galleryItems;
+  }
+
+  function getActiveGalleryFacets() {
+    const srcItems = getSourceGalleryItems();
+    const fc = {};
+    const tc = { "4k": 0, "2k": 0, orig: 0 };
+    const rc = {};
+    const pc = {};
+    for (const it of srcItems) {
+      fc[it.folder] = (fc[it.folder] || 0) + 1;
+      tc[it.tier] = (tc[it.tier] || 0) + 1;
+      rc[it.ratio] = (rc[it.ratio] || 0) + 1;
+      pc[it.prefix] = (pc[it.prefix] || 0) + 1;
+    }
+    const folders = Object.entries(fc)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => {
+        const keyA = (a.name === "根目录" ? 2 : a.name.startsWith("朋友 ·") ? 1 : 0);
+        const keyB = (b.name === "根目录" ? 2 : b.name.startsWith("朋友 ·") ? 1 : 0);
+        if (keyA !== keyB) return keyB - keyA;
+        return b.name.localeCompare(a.name);
+      });
+    const prefixes = Object.entries(pc)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+    return { items: srcItems, facets: { folders, tiers: tc, ratios: rc, prefixes } };
+  }
+
+  function renderGallerySourceBar() {
+    const bar = $("galSourceBar");
+    if (!bar) return;
+    const mineCnt = S.galleryItems.filter((it) => it.owner_group !== "friends").length;
+    const frCnt = S.galleryItems.filter((it) => it.owner_group === "friends").length;
+    const allCnt = S.galleryItems.length;
+    S.galleryCounts = { mine: mineCnt, friends: frCnt, all: allCnt };
+    const labelMap = {
+      all: `全部 (${allCnt})`,
+      mine: `我的 (${mineCnt})`,
+      friends: `朋友 (${frCnt})`,
+    };
+    bar.querySelectorAll(".seg-btn").forEach((b) => {
+      const src = b.dataset.gsrc;
+      b.classList.toggle("active", S.gallerySource === src);
+      if (labelMap[src]) b.textContent = labelMap[src];
+    });
+    const srcLabel = S.gallerySource === "friends" ? "朋友出图" : (S.gallerySource === "mine" ? "ANIMA12" : "全部图库");
+    const curCnt = S.gallerySource === "friends" ? frCnt : (S.gallerySource === "mine" ? mineCnt : allCnt);
+    if ($("galSearchInput")) {
+      $("galSearchInput").placeholder = `搜索${srcLabel} (${curCnt}张)...`;
+    }
+  }
+
+  function applyGalleryResponse(res) {
+    S.galleryItems = res.items || [];
+    S.galleryFacets = res.facets || { folders: [], tiers: {}, ratios: {}, prefixes: [] };
+    if (res.counts) S.galleryCounts = res.counts;
+    S.galleryLoaded = true;
+    S.galleryRenderLimit = 48;
+    $("navGalBadge").textContent = String(S.galleryItems.length);
+    renderGallerySourceBar();
+  }
+
   async function loadGallery(force = false) {
     if (S.galleryLoading) return;
     S.galleryLoading = true;
     if (!S.galleryLoaded && $("galScroll")) {
-      $("galScroll").innerHTML = `<div class="empty-state"><div class="empty-icon">${IC.gallery}</div><div>正在扫描 ANIMA12 图库...</div></div>`;
+      $("galScroll").innerHTML = `<div class="empty-state"><div class="empty-icon">${IC.gallery}</div><div>正在扫描图库与朋友出图...</div></div>`;
     }
     try {
-      const res = await apiJson("/anima-mobile/api/gallery" + (force ? "?refresh=1" : ""));
-      S.galleryItems = res.items || [];
-      S.galleryFacets = res.facets || { folders: [], tiers: {}, ratios: {}, prefixes: [] };
-      S.galleryLoaded = true;
-      S.galleryRenderLimit = 48;
-      $("navGalBadge").textContent = String(S.galleryItems.length);
-      $("galSearchInput").placeholder = `搜索 ANIMA12 (${S.galleryItems.length}张)...`;
+      const res = await apiJson("/anima-mobile/api/gallery?source=all" + (force ? "&refresh=1" : ""));
+      applyGalleryResponse(res);
       renderGallery();
-      if (force) showToast(`已刷新图库，共 ${S.galleryItems.length} 张`);
+      if (force) {
+        const fc = S.galleryCounts.friends || 0;
+        showToast(`已刷新图库，共 ${S.galleryItems.length} 张${fc ? `（含朋友 ${fc} 张）` : ""}`);
+      }
     } catch (err) {
       showToast("加载图库失败: " + err.message, 3200);
       if (!S.galleryLoaded) {
@@ -3630,7 +4660,7 @@
 
   function getFilteredGalleryItems() {
     const q = (S.galleryQuery || "").trim().toLowerCase();
-    const list = S.galleryItems.filter((it) => {
+    const list = getSourceGalleryItems().filter((it) => {
       if (S.galleryFolder !== "all" && it.folder !== S.galleryFolder) return false;
       if (S.galleryTier !== "all" && it.tier !== S.galleryTier) return false;
       if (S.galleryRatio !== "all" && it.ratio !== S.galleryRatio) return false;
@@ -3662,9 +4692,15 @@
   }
 
   function renderGalleryQuickRow() {
+    renderGallerySourceBar();
     const row = $("galQuickRow");
     row.innerHTML = "";
     $("galFilterDot").classList.toggle("show", hasActiveGalleryFilters());
+
+    const { items: srcItems, facets } = getActiveGalleryFacets();
+    if (S.galleryFolder !== "all" && !facets.folders.some((f) => f.name === S.galleryFolder)) {
+      S.galleryFolder = "all";
+    }
 
     const addChip = (label, active, onClick, isAmber = false) => {
       const b = document.createElement("button");
@@ -3675,7 +4711,7 @@
       row.appendChild(b);
     };
 
-    addChip(`全部 ${S.galleryItems.length}`, S.galleryFolder === "all" && S.galleryTier === "all", () => {
+    addChip(`全部 ${srcItems.length}`, S.galleryFolder === "all" && S.galleryTier === "all", () => {
       S.galleryFolder = "all";
       S.galleryTier = "all";
       S.galleryRatio = "all";
@@ -3684,7 +4720,7 @@
       renderGallery();
     });
 
-    const tc = S.galleryFacets.tiers || {};
+    const tc = facets.tiers || {};
     if (tc["4k"] > 0) {
       addChip(`4K ${tc["4k"]}`, S.galleryTier === "4k", () => {
         S.galleryTier = S.galleryTier === "4k" ? "all" : "4k";
@@ -3693,7 +4729,7 @@
       }, true);
     }
 
-    for (const f of (S.galleryFacets.folders || [])) {
+    for (const f of (facets.folders || [])) {
       const shortName = f.name.replace(/^20\d\d-/, "");
       addChip(`${shortName} (${f.count})`, S.galleryFolder === f.name, () => {
         S.galleryFolder = S.galleryFolder === f.name ? "all" : f.name;
@@ -3731,7 +4767,7 @@
     const img = document.createElement("img");
     img.loading = "lazy";
     img.decoding = "async";
-    img.src = thumbUrl(item.rel_path, compact ? 300 : 440);
+    img.src = thumbUrl(item, compact ? 300 : 440);
     img.alt = item.filename;
     img.onerror = () => {
       if (!img.dataset.fallbackTried) {
@@ -3740,6 +4776,14 @@
       }
     };
     imgWrap.appendChild(img);
+
+    if (item.owner_group === "friends") {
+      const sb = document.createElement("span");
+      const isTemp = item.source === "friend_pool";
+      sb.className = "g-src-badge" + (isTemp ? " is-temp" : "");
+      sb.textContent = isTemp ? "朋友·临时" : "朋友";
+      imgWrap.appendChild(sb);
+    }
 
     if (item.tier === "4k" || item.tier === "2k") {
       const b = document.createElement("span");
@@ -3763,7 +4807,7 @@
       el.appendChild(foot);
     }
 
-    el.onclick = () => openGalleryLightbox(item.rel_path);
+    el.onclick = () => openGalleryLightbox(getGalleryItemKey(item));
     return el;
   }
 
@@ -3775,13 +4819,13 @@
 
     scrollEl.innerHTML = "";
     if (!allFiltered.length) {
+      const srcItems = getSourceGalleryItems();
+      const emptyMsg = srcItems.length
+        ? "当前筛选或搜索下没有匹配图片"
+        : (S.gallerySource === "friends" ? "朋友还没有生成或留档的图片" : "当前图库里还没有图片");
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.innerHTML = `<div class="empty-icon">${IC.gallery}</div><div>${
-        S.galleryItems.length
-          ? "当前筛选或搜索下没有匹配图片"
-          : "ANIMA12 目录里还没有图片"
-      }</div>`;
+      empty.innerHTML = `<div class="empty-icon">${IC.gallery}</div><div>${emptyMsg}</div>`;
       scrollEl.appendChild(empty);
       return;
     }
@@ -3869,6 +4913,45 @@
     } catch (_) {}
   }
 
+  async function loadOutfitLibrary(force = false) {
+    if (S.outfitLibLoading) return;
+    if (S.outfitLib && !force) return;
+    S.outfitLibLoading = true;
+    try {
+      const d = await fetch("/anima-wardrobe-v6/outfit-library", { cache: "no-store" }).then((r) => r.json());
+      if (d && Array.isArray(d.outfits)) {
+        S.outfitLib = d;
+        renderSummaryPill();
+        if (S.activeTab === "craft" && S.craftTab === "prompt" && S.promptSub === "outfits") {
+          renderCraft();
+        }
+        if (S.openSheet === "outfit_override") renderBottomSheet();
+      }
+    } catch (_) {
+    } finally {
+      S.outfitLibLoading = false;
+    }
+  }
+
+  async function loadPools(force = false) {
+    if (S.poolsLoading) return;
+    if (S.poolsData && !force) return;
+    S.poolsLoading = true;
+    try {
+      const d = await fetch("/anima-wardrobe-v6/pools", { cache: "no-store" }).then((r) => r.json());
+      if (d && Array.isArray(d.sections)) {
+        S.poolsData = d;
+        if (S.activeTab === "craft" && S.craftTab === "prompt" && (S.promptSub === "sections" || S.promptSub === "outfits")) {
+          renderCraft();
+        }
+        if (S.openSheet === "outfit_override" || S.openSheet === "field_options") renderBottomSheet();
+      }
+    } catch (_) {
+    } finally {
+      S.poolsLoading = false;
+    }
+  }
+
   function renderCraft() {
     document.querySelectorAll("#craftSegBar .seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.craft === S.craftTab);
@@ -3919,7 +5002,8 @@
       c2.innerHTML = `<div class="m-card-head"><span>单次抽卡张数</span><span class="m-card-sub">${S.config.draw_count} 张 / 批次</span></div>`;
       const cr = document.createElement("div");
       cr.className = "count-row";
-      for (const n of [1, 2, 3, 4, 6, 8]) {
+      const maxDrawCap = Math.max(1, Number(S.maxDrawCount || 16));
+      for (const n of [1, 2, 3, 4, 6, 8].filter((x) => x <= maxDrawCap)) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "count-btn" + (S.config.draw_count === n ? " active" : "");
@@ -3988,45 +5072,221 @@
     else if (S.craftTab === "prompt") {
       const w = S.config.wardrobe;
       if (S.promptSub === "basic") {
-        // 1. 桌面端预设
+        // 1. 预设管理（支持默认空预设 + 存当前预设 + 更新/删除，同步桌面端 user_presets.json）
+        const canEditPresets = S.permissions?.edit_wardrobe_prefs !== false;
+        const activePresetObj = S.presets.find((p) => p.name === w.preset_name) || null;
         const cPre = document.createElement("div");
         cPre.className = "m-card";
-        cPre.innerHTML = `<div class="m-card-head"><span>桌面端预设</span><span class="m-card-sub">${S.presets.length} 个</span></div>`;
-        const cwPre = document.createElement("div");
-        cwPre.className = "chip-wrap";
-        if (!S.presets.length) {
-          cwPre.innerHTML = `<span class="m-card-sub">暂无已存预设</span>`;
-        } else {
-          for (const p of S.presets) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "choice-chip" + (w.preset_name === p.name ? " active" : "");
-            b.textContent = p.name;
-            b.onclick = async () => {
-              haptic(8);
-              const pd = p.data || {};
-              w.preset_name = p.name;
-              if (pd.level) w.nsfw_level = pd.level;
-              if (pd.weights) w.weights_json = typeof pd.weights === "string" ? pd.weights : JSON.stringify(pd.weights);
-              if ("selected_roles" in pd) w.selected_roles = pd.selected_roles || "";
-              if ("role_works" in pd) w.role_works = pd.role_works || "";
-              if ("outfit_style" in pd) w.outfit_style = pd.outfit_style || "随机";
-              if ("breast_size" in pd) w.breast_size = pd.breast_size || "大胸";
-              if ("tag_cap" in pd) w.tag_cap = pd.tag_cap || "自动";
-              if ("base_prob" in pd) w.base_prob = Number(pd.base_prob ?? 0.65);
-              if ("role_fav_only" in pd) w.role_fav_only = Boolean(pd.role_fav_only);
-              if ("role_pick" in pd) w.role_pick = Boolean(pd.role_pick);
-              if ("scene_pick" in pd) w.scene_pick = Boolean(pd.scene_pick);
-              if ("disabled_sections" in pd) w.disabled_sections = pd.disabled_sections || "";
+
+        const ph = document.createElement("div");
+        ph.className = "m-card-head";
+        const phLeft = document.createElement("div");
+        phLeft.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
+        const phTitle = document.createElement("span");
+        phTitle.textContent = "桌面端预设";
+        const phSub = document.createElement("span");
+        phSub.className = "m-card-sub";
+        phSub.textContent = activePresetObj ? `当前: ${activePresetObj.name}` : "当前: 默认空预设";
+        phLeft.append(phTitle, phSub);
+        ph.appendChild(phLeft);
+
+        if (canEditPresets) {
+          const addPreBtn = document.createElement("button");
+          addPreBtn.type = "button";
+          addPreBtn.className = "mini-link";
+          addPreBtn.textContent = S.presetFormOpen ? "收起" : "+ 存当前预设";
+          addPreBtn.onclick = () => {
+            haptic(8);
+            S.presetFormOpen = !S.presetFormOpen;
+            if (S.presetFormOpen) {
+              S.presetFormDraft = nextDefaultPresetName();
+            }
+            S.presetDelArmed = "";
+            renderCraft();
+            if (S.presetFormOpen) {
+              const ni = cPre.querySelector("input.preset-name-inp") || body.querySelector("input.preset-name-inp");
+              if (ni) { ni.focus(); ni.select(); }
+            }
+          };
+          ph.appendChild(addPreBtn);
+        }
+        cPre.appendChild(ph);
+
+        // 内联新建/保存当前预设表单
+        if (canEditPresets && S.presetFormOpen) {
+          const fRow = document.createElement("div");
+          fRow.className = "inline-form-row";
+          const fInp = document.createElement("input");
+          fInp.className = "m-input preset-name-inp";
+          fInp.maxLength = 40;
+          fInp.placeholder = "输入预设名称（同名将覆盖）";
+          fInp.value = S.presetFormDraft || "";
+          fInp.oninput = () => { S.presetFormDraft = fInp.value; };
+
+          const submitSavePreset = async () => {
+            const name = String(fInp.value || "").trim().slice(0, 40);
+            if (!name) {
+              showToast("请输入预设名称", 2200);
+              fInp.focus();
+              return;
+            }
+            haptic(10);
+            const existed = S.presets.some((p) => p.name === name);
+            try {
+              const payload = collectWardrobePresetData(w);
+              const res = await apiJson("/anima-wardrobe-v6/presets/save", {
+                method: "POST",
+                body: JSON.stringify({ name, data: payload }),
+              });
+              if (Array.isArray(res.presets)) S.presets = res.presets;
+              w.preset_name = name;
+              S.presetFormOpen = false;
+              S.presetFormDraft = "";
               await saveConfig();
               renderSummaryPill();
               renderCraft();
-              showToast(`已套用预设「${p.name}」`);
-            };
-            cwPre.appendChild(b);
-          }
+              showToast(existed ? `已覆盖更新预设「${name}」` : `已创建预设「${name}」（同步桌面端）`);
+            } catch (err) {
+              showToast("保存预设失败: " + err.message, 3200);
+            }
+          };
+
+          fInp.onkeydown = (e) => {
+            if (e.key === "Enter") { e.preventDefault(); submitSavePreset(); }
+            else if (e.key === "Escape") { S.presetFormOpen = false; renderCraft(); }
+          };
+
+          const okBtn = document.createElement("button");
+          okBtn.type = "button";
+          okBtn.className = "inline-btn pri";
+          okBtn.textContent = "保存";
+          okBtn.onclick = submitSavePreset;
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "inline-btn";
+          cancelBtn.textContent = "取消";
+          cancelBtn.onclick = () => {
+            S.presetFormOpen = false;
+            renderCraft();
+          };
+
+          fRow.append(fInp, okBtn, cancelBtn);
+          cPre.appendChild(fRow);
+        }
+
+        const cwPre = document.createElement("div");
+        cwPre.className = "chip-wrap";
+
+        // 固定首项：默认空预设（重置回干净随机默认态）
+        const emptyChip = document.createElement("button");
+        emptyChip.type = "button";
+        emptyChip.className = "choice-chip amber" + (!activePresetObj ? " active" : "");
+        emptyChip.textContent = "默认空预设";
+        emptyChip.onclick = async () => {
+          haptic(8);
+          resetWardrobeToEmptyPreset(w);
+          S.presetDelArmed = "";
+          await saveConfig();
+          renderSummaryPill();
+          renderCraft();
+          showToast("已切换为默认空预设（恢复全项默认随机）");
+        };
+        cwPre.appendChild(emptyChip);
+
+        for (const p of S.presets) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-chip" + (w.preset_name === p.name ? " active" : "");
+          b.textContent = p.name;
+          b.onclick = async () => {
+            haptic(8);
+            applyWardrobePresetData(w, p.name, p.data || {});
+            S.presetDelArmed = "";
+            await saveConfig();
+            renderSummaryPill();
+            renderCraft();
+            showToast(`已套用预设「${p.name}」`);
+          };
+          cwPre.appendChild(b);
         }
         cPre.appendChild(cwPre);
+
+        // 当前已选中已存预设时的管理条（覆盖更新 / 二次确认删除）
+        if (canEditPresets && activePresetObj) {
+          const mBar = document.createElement("div");
+          mBar.className = "inline-manage-bar";
+
+          const mLbl = document.createElement("span");
+          mLbl.className = "inline-manage-label";
+          mLbl.textContent = `已选：${activePresetObj.name}`;
+
+          const updBtn = document.createElement("button");
+          updBtn.type = "button";
+          updBtn.className = "inline-btn";
+          updBtn.textContent = "覆盖更新";
+          updBtn.onclick = async () => {
+            haptic(10);
+            try {
+              const payload = collectWardrobePresetData(w);
+              const res = await apiJson("/anima-wardrobe-v6/presets/save", {
+                method: "POST",
+                body: JSON.stringify({ name: activePresetObj.name, data: payload }),
+              });
+              if (Array.isArray(res.presets)) S.presets = res.presets;
+              S.presetDelArmed = "";
+              renderCraft();
+              showToast(`已用当前配置更新「${activePresetObj.name}」`);
+            } catch (err) {
+              showToast("更新预设失败: " + err.message, 3200);
+            }
+          };
+
+          const isArmed = S.presetDelArmed === activePresetObj.name;
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "inline-btn danger" + (isArmed ? " armed" : "");
+          delBtn.textContent = isArmed ? "确认删除" : "删除";
+          delBtn.onclick = async () => {
+            haptic(10);
+            if (S.presetDelArmed !== activePresetObj.name) {
+              S.presetDelArmed = activePresetObj.name;
+              clearTimeout(S.presetDelTimer);
+              S.presetDelTimer = setTimeout(() => {
+                if (S.presetDelArmed === activePresetObj.name) {
+                  S.presetDelArmed = "";
+                  if (S.activeTab === "craft" && S.craftTab === "prompt" && S.promptSub === "basic") renderCraft();
+                }
+              }, 3500);
+              renderCraft();
+              showToast(`再点一次确认删除预设「${activePresetObj.name}」`, 2400);
+              return;
+            }
+            clearTimeout(S.presetDelTimer);
+            S.presetDelArmed = "";
+            try {
+              const targetName = activePresetObj.name;
+              const res = await apiJson("/anima-wardrobe-v6/presets/delete", {
+                method: "POST",
+                body: JSON.stringify({ name: targetName }),
+              });
+              if (Array.isArray(res.presets)) S.presets = res.presets;
+              if (w.preset_name === targetName) {
+                w.preset_name = "";
+                await saveConfig();
+              }
+              renderSummaryPill();
+              renderCraft();
+              showToast(`已删除预设「${targetName}」`);
+            } catch (err) {
+              showToast("删除预设失败: " + err.message, 3200);
+            }
+          };
+
+          mBar.append(mLbl, updBtn, delBtn);
+          cPre.appendChild(mBar);
+        }
+
         body.appendChild(cPre);
 
         // 2. 尺度档位与种子
@@ -4072,7 +5332,24 @@
         // 3. 服装风格与身材
         const cSt = document.createElement("div");
         cSt.className = "m-card";
-        cSt.innerHTML = `<div class="m-card-head"><span>服装风格智配</span><span class="m-card-sub">${w.outfit_style}</span></div>`;
+        const stHead = document.createElement("div");
+        stHead.className = "m-card-head";
+        const stLeft = document.createElement("div");
+        stLeft.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
+        stLeft.innerHTML = `<span>服装风格智配</span><span class="m-card-sub">${w.outfit_style}</span>`;
+        const goOutfitBtn = document.createElement("button");
+        goOutfitBtn.type = "button";
+        goOutfitBtn.className = "mini-link";
+        goOutfitBtn.textContent = "选具体套装 →";
+        goOutfitBtn.onclick = () => {
+          haptic(6);
+          S.promptSub = "outfits";
+          loadOutfitLibrary(true);
+          if (!S.poolsData) loadPools();
+          renderCraft();
+        };
+        stHead.append(stLeft, goOutfitBtn);
+        cSt.appendChild(stHead);
         const cwSt = document.createElement("div");
         cwSt.className = "chip-wrap";
         for (const st of OUTFIT_STYLES) {
@@ -4110,6 +5387,110 @@
         cSt.append(cwSt, brH, cwBr);
         body.appendChild(cSt);
 
+        // 3.5 抽取控制与干爽过滤（对齐桌面端插件开关）
+        const cCtrl = document.createElement("div");
+        cCtrl.className = "m-card";
+        cCtrl.innerHTML = `<div class="m-card-head"><span>抽取控制与过滤</span><span class="m-card-sub">词数 ${w.tag_cap || "自动"} · 概率 ${Number(w.base_prob ?? 0.65).toFixed(2)}</span></div>`;
+
+        const mkSwitchRow = (title, sub, checked, onChange) => {
+          const r = document.createElement("div");
+          r.className = "outfit-switch-row";
+          const tx = document.createElement("div");
+          tx.className = "outfit-switch-txt";
+          tx.innerHTML = `<span class="outfit-switch-title">${title}</span><span class="outfit-switch-sub">${sub}</span>`;
+          const sw = document.createElement("label");
+          sw.className = "m-switch";
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = Boolean(checked);
+          chk.onchange = () => onChange(chk.checked);
+          const sl = document.createElement("span");
+          sl.className = "m-slider";
+          sw.append(chk, sl);
+          r.append(tx, sw);
+          return r;
+        };
+
+        cCtrl.appendChild(mkSwitchRow(
+          "干爽皮肤过滤",
+          "自动剔除汗湿、水珠、油亮皮肤与湿衣类词条",
+          w.dry_skin_filter,
+          async (val) => {
+            haptic(6);
+            w.dry_skin_filter = val;
+            await saveConfig();
+            showToast(val ? "已开启干爽皮肤过滤" : "已关闭干爽皮肤过滤");
+          }
+        ));
+
+        cCtrl.appendChild(mkSwitchRow(
+          "随机搭配场景",
+          "未锁定场景卡片时，每次自动随机抽一套场景搭配",
+          w.scene_pick,
+          async (val) => {
+            haptic(6);
+            w.scene_pick = val;
+            await saveConfig();
+            showToast(val ? "已开启随机搭配场景" : "已关闭随机搭配场景");
+          }
+        ));
+
+        // 词数上限
+        const capH = document.createElement("div");
+        capH.className = "m-card-head";
+        capH.innerHTML = `<span>词数上限</span><span class="m-card-sub">${w.tag_cap || "自动"}</span>`;
+        const cwCap = document.createElement("div");
+        cwCap.className = "chip-wrap";
+        for (const tc of S.tagCapChoices || ["自动", "16", "20", "24", "28", "32", "36", "40", "48"]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-chip" + (String(w.tag_cap || "自动") === String(tc) ? " active" : "");
+          b.textContent = String(tc);
+          b.onclick = async () => {
+            haptic(6);
+            w.tag_cap = String(tc);
+            await saveConfig();
+            renderCraft();
+          };
+          cwCap.appendChild(b);
+        }
+
+        // 基础抽取概率
+        const probRow = document.createElement("div");
+        probRow.className = "lora-range-row";
+        const probLbl = document.createElement("span");
+        probLbl.className = "outfit-ov-lbl";
+        probLbl.style.flexShrink = "0";
+        probLbl.textContent = "基础概率";
+        const probRng = document.createElement("input");
+        probRng.type = "range";
+        probRng.min = "0.2"; probRng.max = "1.0"; probRng.step = "0.05";
+        probRng.value = String(w.base_prob ?? 0.65);
+        const probVal = document.createElement("span");
+        probVal.className = "lora-val";
+        probVal.textContent = Number(w.base_prob ?? 0.65).toFixed(2);
+        probRng.oninput = () => { probVal.textContent = Number(probRng.value).toFixed(2); };
+        probRng.onchange = async () => {
+          w.base_prob = Number(probRng.value);
+          await saveConfig();
+          renderCraft();
+        };
+        probRow.append(probLbl, probRng, probVal);
+
+        // 附加体征词
+        const bodyInp = document.createElement("input");
+        bodyInp.className = "m-input";
+        bodyInp.placeholder = "附加体征词（可选，如 thick thighs, collarbone）";
+        bodyInp.value = w.extra_body || "";
+        bodyInp.onchange = async () => {
+          w.extra_body = bodyInp.value.trim();
+          await saveConfig();
+          showToast("已保存附加体征词");
+        };
+
+        cCtrl.append(capH, cwCap, probRow, bodyInp);
+        body.appendChild(cCtrl);
+
         // 4. 附加正向词 + 试抽预演
         const cExt = document.createElement("div");
         cExt.className = "m-card";
@@ -4145,6 +5526,7 @@
                 selected_roles: w.selected_roles,
                 role_works: w.role_works,
                 breast_size: w.breast_size,
+                extra_body: w.extra_body || "",
                 outfit_style: w.outfit_style,
                 role_fav_only: w.role_fav_only,
                 role_pick: w.role_pick,
@@ -4251,7 +5633,11 @@
           renderCraft();
         };
 
-        cwFlag.append(bPick, bFav, bMulti);
+        if (S.permissions?.edit_wardrobe_prefs !== false) {
+          cwFlag.append(bPick, bFav, bMulti);
+        } else {
+          cwFlag.append(bPick, bMulti);
+        }
         if (curRoles.length) {
           const bClr = document.createElement("button");
           bClr.type = "button";
@@ -4457,7 +5843,9 @@
           return b;
         };
 
-        workStrip.appendChild(mkWorkPill("__fav__", `收藏 (${S.favRoles.length})`, !S.roleQuery && S.roleWork === "__fav__", true));
+        if (S.permissions?.edit_wardrobe_prefs !== false) {
+          workStrip.appendChild(mkWorkPill("__fav__", `收藏 (${S.favRoles.length})`, !S.roleQuery && S.roleWork === "__fav__", true));
+        }
         workStrip.appendChild(mkWorkPill("__all__", `全部 (${S.allChars.length})`, !S.roleQuery && S.roleWork === "__all__"));
 
         // 展示：当前选中的非前排作品 + 收藏作品 + 热门前 18 部作品
@@ -4517,7 +5905,9 @@
 
         const subInfo = document.createElement("div");
         subInfo.className = "m-card-sub";
-        subInfo.textContent = `共 ${matched.length} 位角色 · 点头像锁定角色，点右上衣架图标切换预设皮肤`;
+        subInfo.textContent = S.permissions?.edit_wardrobe_prefs !== false
+          ? `共 ${matched.length} 位角色 · 点头像锁定角色，点右上衣架图标切换预设皮肤`
+          : `共 ${matched.length} 位角色 · 点头像锁定角色`;
         cGrid.appendChild(subInfo);
 
         const visibleRoles = matched.slice(0, S.roleLimit);
@@ -4538,30 +5928,32 @@
           img.src = `/anima-wardrobe-v6/thumb/${encodeURIComponent(ch.thumb || slug)}`;
           img.onerror = () => { img.style.opacity = "0.18"; };
 
-          const favBtn = document.createElement("button");
-          favBtn.type = "button";
-          favBtn.className = "role-fav-btn" + (isFav ? " on" : "");
-          favBtn.innerHTML = isFav ? IC.star : IC.starOff;
-          favBtn.onclick = (e) => {
-            e.stopPropagation();
-            toggleRoleFavorite(slug);
-          };
-
-          card.append(img, favBtn);
-
-          if (outfitCnt > 0 || ost.activeItem) {
-            const skinBtn = document.createElement("button");
-            skinBtn.type = "button";
-            skinBtn.className = "role-outfit-btn" + (ost.activeItem ? " on" : "");
-            skinBtn.innerHTML = ost.activeItem
-              ? `${IC.shirt}<span>皮肤</span>`
-              : `${IC.shirt}<span>${outfitCnt}</span>`;
-            skinBtn.onclick = (e) => {
+          card.append(img);
+          if (S.permissions?.edit_wardrobe_prefs !== false) {
+            const favBtn = document.createElement("button");
+            favBtn.type = "button";
+            favBtn.className = "role-fav-btn" + (isFav ? " on" : "");
+            favBtn.innerHTML = isFav ? IC.star : IC.starOff;
+            favBtn.onclick = (e) => {
               e.stopPropagation();
-              haptic(8);
-              openCharOutfitsSheet(slug);
+              toggleRoleFavorite(slug);
             };
-            card.appendChild(skinBtn);
+            card.append(favBtn);
+
+            if (outfitCnt > 0 || ost.activeItem) {
+              const skinBtn = document.createElement("button");
+              skinBtn.type = "button";
+              skinBtn.className = "role-outfit-btn" + (ost.activeItem ? " on" : "");
+              skinBtn.innerHTML = ost.activeItem
+                ? `${IC.shirt}<span>皮肤</span>`
+                : `${IC.shirt}<span>${outfitCnt}</span>`;
+              skinBtn.onclick = (e) => {
+                e.stopPropagation();
+                haptic(8);
+                openCharOutfitsSheet(slug);
+              };
+              card.appendChild(skinBtn);
+            }
           }
 
           const nm = document.createElement("div");
@@ -4612,6 +6004,412 @@
           cGrid.appendChild(moreBtn);
         }
         body.appendChild(cGrid);
+      }
+
+      else if (S.promptSub === "outfits") {
+        // 全局服装库（完整对接 /anima-wardrobe-v6/outfit-library + 池化随机 + 丝袜/鞋子覆盖 + 覆盖场景服装）
+        if (!S.outfitLib && !S.outfitLibLoading) loadOutfitLibrary(false);
+        if (!S.poolsData && !S.poolsLoading) loadPools(false);
+
+        const canEditLib = S.permissions?.edit_wardrobe_prefs !== false;
+        const d = S.outfitLib;
+        if (!d) {
+          body.appendChild(Object.assign(document.createElement("div"), {
+            className: "empty-state",
+            textContent: "正在加载服装库（167 套预设服装）...",
+          }));
+        } else {
+          const items = d.outfits || [];
+          const cats = d.categories || [];
+          const counts = d.counts || {};
+          const activeId = String(d.active || "");
+          const activeItem = items.find((o) => o.id === activeId) || null;
+          const pool = d.pool || {};
+          const poolOn = Boolean(pool.on);
+          const poolCats = Array.isArray(pool.cats) ? pool.cats : [];
+          const ov = d.overrides || {};
+          const catZh = (cid) => {
+            const c = cats.find((x) => x.id === cid);
+            return (c && (c.zh || c.id)) || cid;
+          };
+
+          // 1. 状态与全局控制卡
+          const cTop = document.createElement("div");
+          cTop.className = "m-card";
+
+          const h = document.createElement("div");
+          h.className = "m-card-head";
+          const hLeft = document.createElement("div");
+          hLeft.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
+          const hTitle = document.createElement("span");
+          hTitle.textContent = "全局服装库";
+          const hSub = document.createElement("span");
+          hSub.className = "m-card-sub";
+          if (poolOn) {
+            hSub.textContent = `池化中 · ${pool.count || 0} 套`;
+            hSub.style.color = "var(--amber)";
+          } else if (activeItem) {
+            hSub.textContent = `已启用: ${activeItem.zh}`;
+            hSub.style.color = "var(--primary)";
+          } else {
+            hSub.textContent = "未启用（按随机服装）";
+          }
+          hLeft.append(hTitle, hSub);
+          h.appendChild(hLeft);
+
+          if (canEditLib && (activeItem || poolOn)) {
+            const offBtn = document.createElement("button");
+            offBtn.type = "button";
+            offBtn.className = "mini-link";
+            offBtn.textContent = poolOn ? "关闭池化" : "关闭回随机";
+            offBtn.onclick = async () => {
+              haptic(8);
+              try {
+                const res = poolOn
+                  ? await apiJson("/anima-wardrobe-v6/outfit-library/pool", {
+                      method: "POST",
+                      body: JSON.stringify({ on: false, cats: [] }),
+                    })
+                  : await apiJson("/anima-wardrobe-v6/outfit-library/enable", {
+                      method: "POST",
+                      body: JSON.stringify({ id: "" }),
+                    });
+                if (res.library) S.outfitLib = res.library;
+                renderSummaryPill();
+                renderCraft();
+                showToast("已关闭服装库（恢复随机服装）");
+              } catch (err) {
+                showToast("操作失败: " + err.message, 3000);
+              }
+            };
+            h.appendChild(offBtn);
+          }
+          cTop.appendChild(h);
+
+          if (!canEditLib) {
+            const tip = document.createElement("div");
+            tip.className = "outfit-note";
+            tip.textContent = "访客模式仅可浏览全局服装库；如需为自己指定具体衣服、丝袜或鞋子，请切换到右侧「词条」页自由选择。";
+            cTop.appendChild(tip);
+          } else {
+            if (poolOn) {
+              const scope = poolCats.length ? poolCats.map(catZh).join(" + ") : "全部分类";
+              const lastObj = pool._last ? items.find((o) => o.id === pool._last) : null;
+              const tip = document.createElement("div");
+              tip.className = "outfit-note";
+              tip.textContent = `抽签池：${scope}（${pool.count || 0} 套）${lastObj ? ` · 上次「${lastObj.zh}」` : ""}`;
+              cTop.appendChild(tip);
+            }
+
+            // 模式开关快捷胶囊（紧凑排布，与「角色」页一致，省出首屏看服装卡片）
+            const modeRow = document.createElement("div");
+            modeRow.className = "chip-wrap";
+
+            const poolChip = document.createElement("button");
+            poolChip.type = "button";
+            poolChip.className = "choice-chip amber" + (poolOn ? " active" : "");
+            poolChip.textContent = poolOn ? "池化随机：开" : "池化随机：关";
+            poolChip.onclick = async () => {
+              haptic(8);
+              const nextOn = !poolOn;
+              try {
+                const res = await apiJson("/anima-wardrobe-v6/outfit-library/pool", {
+                  method: "POST",
+                  body: JSON.stringify({ on: nextOn, cats: nextOn ? poolCats : [] }),
+                });
+                if (res.library) S.outfitLib = res.library;
+                renderSummaryPill();
+                renderCraft();
+                showToast(nextOn ? "已开启池化随机（下方分类可多选抽签池）" : "已关闭池化随机");
+              } catch (err) {
+                showToast("池化切换失败: " + err.message, 3000);
+              }
+            };
+
+            const scChip = document.createElement("button");
+            scChip.type = "button";
+            scChip.className = "choice-chip" + (d.scene_override ? " active" : "");
+            scChip.textContent = d.scene_override ? "覆盖场景服装：开" : "覆盖场景服装：关";
+            scChip.onclick = async () => {
+              haptic(8);
+              const nextOn = !d.scene_override;
+              try {
+                const res = await apiJson("/anima-wardrobe-v6/outfit-library/scene-override", {
+                  method: "POST",
+                  body: JSON.stringify({ enabled: nextOn }),
+                });
+                if (res.library) S.outfitLib = res.library;
+                renderCraft();
+                showToast(nextOn ? "已开启：服装库强制覆盖场景推荐服装" : "已关闭：场景有推荐服装时优先场景");
+              } catch (err) {
+                showToast("设置失败: " + err.message, 3000);
+              }
+            };
+
+            modeRow.append(poolChip, scChip);
+            cTop.appendChild(modeRow);
+
+            // 丝袜 / 鞋子独立覆盖（使用 App 原生风格底部搜索抽屉，告别丑陋系统 select 弹窗）
+            const ovGrid = document.createElement("div");
+            ovGrid.className = "outfit-ov-grid";
+            const mkOvTrigger = (field, title) => {
+              const curVal = String(ov[field] || "");
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "picker-trigger" + (curVal ? " is-set" : "");
+              btn.innerHTML = `
+                <div class="picker-trigger-main">
+                  <span class="picker-trigger-lbl">${title}</span>
+                  <span class="picker-trigger-val">${getOverrideDisplayLabel(field, curVal).replace(/</g, "&lt;")}</span>
+                </div>
+                <span class="picker-trigger-arw">›</span>`;
+              btn.onclick = () => {
+                haptic(6);
+                S.overrideSheetField = field;
+                S.overrideSheetQuery = "";
+                if (!S.poolsData && !S.poolsLoading) loadPools(false);
+                openBottomSheet("outfit_override");
+              };
+              return btn;
+            };
+            ovGrid.append(
+              mkOvTrigger("socks", "丝袜覆盖"),
+              mkOvTrigger("shoes", "鞋子覆盖")
+            );
+            cTop.appendChild(ovGrid);
+          }
+
+          // 搜索框（带中文输入法 IME 保护）+ 预览图开关
+          const sRow = document.createElement("div");
+          sRow.style.cssText = "display:flex;align-items:center;gap:6px;";
+          const sInp = document.createElement("input");
+          sInp.className = "m-input outfit-search-inp";
+          sInp.style.flex = "1";
+          sInp.placeholder = "搜服装：白裙 / 女仆 / 水手 / 丝袜 / 睡衣...";
+          sInp.value = S.outfitLibQuery || "";
+          let outfitIme = false;
+          const applyOutfitQ = () => {
+            S.outfitLibQuery = sInp.value;
+            S.outfitLibLimit = 24;
+            renderCraft();
+            const ni = body.querySelector("input.outfit-search-inp");
+            if (ni) { ni.focus(); ni.selectionStart = ni.selectionEnd = ni.value.length; }
+          };
+          sInp.addEventListener("compositionstart", () => { outfitIme = true; });
+          sInp.addEventListener("compositionend", () => { outfitIme = false; applyOutfitQ(); });
+          sInp.oninput = () => { if (!outfitIme) applyOutfitQ(); };
+          const thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = "inline-btn" + (S.outfitLibShowThumb ? " pri" : "");
+          thumbBtn.textContent = S.outfitLibShowThumb ? "预览图" : "无图";
+          thumbBtn.onclick = () => {
+            haptic(6);
+            S.outfitLibShowThumb = !S.outfitLibShowThumb;
+            localStorage.setItem("anima_m3_outfit_thumb", S.outfitLibShowThumb ? "1" : "0");
+            renderCraft();
+          };
+          sRow.append(sInp, thumbBtn);
+          cTop.appendChild(sRow);
+
+          // 分类横滑芯片（池化态 = 多选参与池；普通态 = 单选筛选）
+          const cRow = document.createElement("div");
+          cRow.className = "chip-row";
+          const mkCatChip = (cid, lbl, cnt) => {
+            const isOn = poolOn
+              ? (cid ? poolCats.includes(cid) : poolCats.length === 0)
+              : S.outfitLibCat === cid;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "m-chip" + (isOn ? " active" : "");
+            b.textContent = `${lbl} (${cnt})`;
+            b.onclick = async () => {
+              haptic(6);
+              if (!poolOn || !canEditLib) {
+                S.outfitLibCat = cid;
+                S.outfitLibLimit = 24;
+                renderCraft();
+                return;
+              }
+              const nextCats = !cid
+                ? []
+                : (poolCats.includes(cid) ? poolCats.filter((x) => x !== cid) : [...poolCats, cid]);
+              try {
+                const res = await apiJson("/anima-wardrobe-v6/outfit-library/pool", {
+                  method: "POST",
+                  body: JSON.stringify({ cats: nextCats }),
+                });
+                if (res.library) S.outfitLib = res.library;
+                S.outfitLibLimit = 24;
+                renderSummaryPill();
+                renderCraft();
+                showToast(nextCats.length ? `抽签池分类：${nextCats.map(catZh).join(" + ")}` : "抽签池分类：全部分类");
+              } catch (err) {
+                showToast("更新分类池失败: " + err.message, 3000);
+              }
+            };
+            cRow.appendChild(b);
+          };
+          mkCatChip("", poolOn ? "全部分类" : "全部", items.length);
+          for (const c of cats) {
+            mkCatChip(c.id, c.zh || c.id, counts[c.id] || 0);
+          }
+          cTop.appendChild(cRow);
+          body.appendChild(cTop);
+
+          // 过滤并渲染服装卡片网格
+          const toks = String(S.outfitLibQuery || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+          const filtered = items.filter((o) => {
+            if (poolOn) {
+              if (poolCats.length && !poolCats.includes(o.cat)) return false;
+            } else if (S.outfitLibCat && o.cat !== S.outfitLibCat) {
+              return false;
+            }
+            if (!toks.length) return true;
+            const hay = [o.zh, catZh(o.cat), o.cat, String(o.note || "")]
+              .concat(o.tags || [])
+              .concat(Object.values(o.fields || {}))
+              .join(" ")
+              .toLowerCase();
+            return toks.every((t) => hay.includes(t));
+          });
+
+          const countHint = document.createElement("div");
+          countHint.className = "m-card-sub";
+          countHint.style.padding = "0 4px";
+          countHint.textContent = poolOn
+            ? `池内共 ${filtered.length} 套 · 点卡片可钉死单套并退出池化`
+            : `共匹配 ${filtered.length} 套 · 点卡片启用/停用（档位不足的套装不会生效）`;
+          body.appendChild(countHint);
+
+          if (!filtered.length) {
+            body.appendChild(Object.assign(document.createElement("div"), {
+              className: "empty-state",
+              textContent: "没有匹配的服装套装",
+            }));
+          } else {
+            const og = document.createElement("div");
+            og.className = "outfit-lib-grid";
+            const showing = filtered.slice(0, S.outfitLibLimit);
+            for (const o of showing) {
+              const isOn = !poolOn && activeId === o.id;
+              const isOpen = S.outfitLibOpenIds.has(o.id);
+              const card = document.createElement("div");
+              card.className = "outfit-lib-card" + (isOn ? " active" : "");
+
+              if (o.thumb && S.outfitLibShowThumb) {
+                const tw = document.createElement("div");
+                tw.className = "outfit-thumb-wrap";
+                const img = document.createElement("img");
+                img.loading = "lazy";
+                img.alt = o.zh || o.id;
+                img.src = `/anima-wardrobe-v6/outfit-thumb/${encodeURIComponent(o.id)}`;
+                img.onerror = () => { tw.remove(); };
+                tw.appendChild(img);
+                card.appendChild(tw);
+              }
+
+              if (isOn) {
+                const onB = document.createElement("span");
+                onB.className = "outfit-on-badge";
+                onB.textContent = "已启用";
+                card.appendChild(onB);
+              }
+
+              const detBtn = document.createElement("button");
+              detBtn.type = "button";
+              detBtn.className = "outfit-det-btn" + (isOpen ? " on" : "");
+              detBtn.textContent = isOpen ? "收起" : "详情";
+              detBtn.onclick = (ev) => {
+                ev.stopPropagation();
+                haptic(6);
+                if (S.outfitLibOpenIds.has(o.id)) S.outfitLibOpenIds.delete(o.id);
+                else S.outfitLibOpenIds.add(o.id);
+                renderCraft();
+              };
+              card.appendChild(detBtn);
+
+              const sb = document.createElement("div");
+              sb.className = "scene-body";
+              const title = document.createElement("div");
+              title.className = "scene-title";
+              title.textContent = o.zh || o.id;
+              const meta = document.createElement("div");
+              meta.className = "scene-meta";
+              const badges = document.createElement("div");
+              badges.className = "sc-badges";
+              const catTag = document.createElement("span");
+              catTag.className = "sc-tag";
+              catTag.textContent = catZh(o.cat);
+              const lvTag = document.createElement("span");
+              lvTag.className = "sc-tag" + (o.level >= 2 ? " lv-hi" : "");
+              lvTag.textContent = o.level > 0 ? `L${o.level}` : "全档";
+              const cntTag = document.createElement("span");
+              cntTag.className = "sc-tag";
+              cntTag.textContent = `${(o.tags || []).length}词`;
+              badges.append(catTag, lvTag, cntTag);
+              meta.appendChild(badges);
+              sb.append(title, meta);
+              card.appendChild(sb);
+
+              if (isOpen) {
+                const det = document.createElement("div");
+                det.className = "outfit-det-box";
+                det.onclick = (ev) => ev.stopPropagation();
+                if (o.note) {
+                  const nt = document.createElement("div");
+                  nt.className = "outfit-det-note";
+                  nt.textContent = o.note;
+                  det.appendChild(nt);
+                }
+                const tWrap = document.createElement("div");
+                tWrap.className = "outfit-det-tags";
+                for (const tg of o.tags || []) {
+                  const sp = document.createElement("span");
+                  sp.className = "outfit-det-tag";
+                  sp.textContent = tg;
+                  tWrap.appendChild(sp);
+                }
+                det.appendChild(tWrap);
+                card.appendChild(det);
+              }
+
+              card.onclick = async () => {
+                haptic(8);
+                if (!canEditLib) {
+                  showToast("访客模式不可更改全局服装库，可在「词条」页选单品", 2600);
+                  return;
+                }
+                const want = isOn ? "" : o.id;
+                try {
+                  const res = await apiJson("/anima-wardrobe-v6/outfit-library/enable", {
+                    method: "POST",
+                    body: JSON.stringify({ id: want }),
+                  });
+                  if (res.library) S.outfitLib = res.library;
+                  renderSummaryPill();
+                  renderCraft();
+                  showToast(want ? `已启用服装「${o.zh}」` : `已停用「${o.zh}」（回到随机）`);
+                } catch (err) {
+                  showToast("切换服装失败: " + err.message, 3000);
+                }
+              };
+              og.appendChild(card);
+            }
+            body.appendChild(og);
+
+            if (filtered.length > showing.length) {
+              const moreBtn = document.createElement("button");
+              moreBtn.type = "button";
+              moreBtn.className = "load-more-btn";
+              moreBtn.textContent = `展开更多服装（还有 ${filtered.length - showing.length} 套）`;
+              moreBtn.onclick = () => {
+                S.outfitLibLimit += 24;
+                renderCraft();
+              };
+              body.appendChild(moreBtn);
+            }
+          }
+        }
       }
 
       else if (S.promptSub === "scenes") {
@@ -4733,24 +6531,26 @@
               card.appendChild(tw);
             }
 
-            const favB = document.createElement("button");
-            favB.type = "button";
-            favB.className = "sc-fav-btn" + (S.favScenes.has(sc.id) ? " on" : "");
-            favB.innerHTML = S.favScenes.has(sc.id) ? IC.star : IC.starOff;
-            favB.onclick = async (e) => {
-              e.stopPropagation();
-              haptic(8);
-              const nextOn = !S.favScenes.has(sc.id);
-              try {
-                const res = await apiJson("/anima-wardrobe-v6/scenes/favorites/toggle", {
-                  method: "POST",
-                  body: JSON.stringify({ id: sc.id, on: nextOn }),
-                });
-                S.favScenes = new Set(res.favorites || []);
-                renderCraft();
-              } catch (err) { showToast("收藏失败: " + err.message); }
-            };
-            card.appendChild(favB);
+            if (S.permissions?.edit_wardrobe_prefs !== false) {
+              const favB = document.createElement("button");
+              favB.type = "button";
+              favB.className = "sc-fav-btn" + (S.favScenes.has(sc.id) ? " on" : "");
+              favB.innerHTML = S.favScenes.has(sc.id) ? IC.star : IC.starOff;
+              favB.onclick = async (e) => {
+                e.stopPropagation();
+                haptic(8);
+                const nextOn = !S.favScenes.has(sc.id);
+                try {
+                  const res = await apiJson("/anima-wardrobe-v6/scenes/favorites/toggle", {
+                    method: "POST",
+                    body: JSON.stringify({ id: sc.id, on: nextOn }),
+                  });
+                  S.favScenes = new Set(res.favorites || []);
+                  renderCraft();
+                } catch (err) { showToast("收藏失败: " + err.message); }
+              };
+              card.appendChild(favB);
+            }
 
             const sb = document.createElement("div");
             sb.className = "scene-body";
@@ -4826,17 +6626,63 @@
       }
 
       else if (S.promptSub === "sections") {
-        const offSet = new Set((w.disabled_sections || "").split(",").map((s) => s.trim()).filter(Boolean));
-        const cSec = document.createElement("div");
-        cSec.className = "m-card";
-        cSec.innerHTML = `<div class="m-card-head"><span>15 段落开关</span><span class="m-card-sub">已启 ${15 - offSet.size} / 15</span></div>`;
+        // 15 段落与具体字段/词条权重树（对齐桌面端「词库与权重」页，可精确指定具体衣服/袜子/鞋子/姿势等）
+        if (!S.poolsData && !S.poolsLoading) loadPools(false);
+
+        const wObj = getWeightsObj(w);
+        const sections = S.poolsData?.sections || S.sectionsList || [];
+        const offSet = new Set(sections.filter((s) => Number(wObj.sections[s.id] ?? 1) === 0).map((s) => s.id));
+        const tunedCount = countTunedWeights(wObj);
+
+        const commitWeights = async (toastMsg) => {
+          saveWeightsObj(w, wObj);
+          await saveConfig();
+          renderSummaryPill();
+          renderCraft();
+          if (toastMsg) showToast(toastMsg);
+        };
+
+        // 1. 顶部总控与全库快速搜索
+        const cTop = document.createElement("div");
+        cTop.className = "m-card";
+        const th = document.createElement("div");
+        th.className = "m-card-head";
+        th.innerHTML = `<span>15 段落与具体词条</span><span class="m-card-sub">已启 ${sections.length - offSet.size}/${sections.length}${tunedCount ? ` · 已调 ${tunedCount} 项` : ""}</span>`;
+        if (tunedCount > 0) {
+          const rstBtn = document.createElement("button");
+          rstBtn.type = "button";
+          rstBtn.className = "mini-link";
+          rstBtn.textContent = "重置全部权重";
+          rstBtn.onclick = async () => {
+            haptic(8);
+            wObj.sections = {};
+            wObj.fields = {};
+            wObj.options = {};
+            await commitWeights("已重置 15 段落与全部词条权重");
+          };
+          th.appendChild(rstBtn);
+        }
+        cTop.appendChild(th);
 
         const qRow = document.createElement("div");
         qRow.className = "chip-wrap";
         for (const [lbl, fn] of [
-          ["全开", () => new Set()],
-          ["仅 SFW 段", () => new Set(["cloth_nsfw", "pose_nsfw", "special_nsfw", "canon"])],
-          ["关自然语言补位", () => { const n = new Set(offSet); n.add("nl_block"); return n; }],
+          ["全开", () => {
+            for (const s of sections) delete wObj.sections[s.id];
+          }],
+          ["仅 SFW 段", () => {
+            for (const s of sections) delete wObj.sections[s.id];
+            for (const sid of ["cloth_nsfw", "pose_nsfw", "special_nsfw", "canon"]) wObj.sections[sid] = 0;
+          }],
+          ["关自然语言补位", () => {
+            wObj.sections["nl_block"] = 0;
+          }],
+          ["展开服装段", () => {
+            S.treeOpenSecs.add("cloth_sfw");
+            S.treeOpenSecs.add("cloth_nsfw");
+            renderCraft();
+            return false;
+          }],
         ]) {
           const b = document.createElement("button");
           b.type = "button";
@@ -4844,102 +6690,550 @@
           b.textContent = lbl;
           b.onclick = async () => {
             haptic(6);
-            w.disabled_sections = Array.from(fn()).join(",");
-            await saveConfig();
-            renderCraft();
+            const shouldSave = fn();
+            if (shouldSave !== false) await commitWeights();
           };
           qRow.appendChild(b);
         }
+        cTop.appendChild(qRow);
 
-        const sg = document.createElement("div");
-        sg.className = "sec-grid";
-        for (const s of S.sectionsList) {
-          const isOff = offSet.has(s.id);
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "sec-toggle" + (isOff ? " is-off" : "");
-          b.innerHTML = `<span>${s.title}</span><span class="sec-state">${isOff ? "关" : "开"}</span>`;
-          b.onclick = async () => {
-            haptic(6);
-            const next = new Set(offSet);
-            if (next.has(s.id)) next.delete(s.id);
-            else next.add(s.id);
-            w.disabled_sections = Array.from(next).join(",");
-            await saveConfig();
-            renderCraft();
-          };
-          sg.appendChild(b);
+        const searchInp = document.createElement("input");
+        searchInp.className = "m-input tree-global-search";
+        searchInp.placeholder = "跨 15 段搜具体单品：百褶裙 / 黑丝 / 水手 / 双马尾 / 蕾丝...";
+        searchInp.value = S.treeQuery || "";
+        let treeIme = false;
+        const applyTreeQ = () => {
+          S.treeQuery = searchInp.value;
+          renderCraft();
+          const ni = body.querySelector("input.tree-global-search");
+          if (ni) { ni.focus(); ni.selectionStart = ni.selectionEnd = ni.value.length; }
+        };
+        searchInp.addEventListener("compositionstart", () => { treeIme = true; });
+        searchInp.addEventListener("compositionend", () => { treeIme = false; applyTreeQ(); });
+        searchInp.oninput = () => { if (!treeIme) applyTreeQ(); };
+        cTop.appendChild(searchInp);
+
+        const hintLine = document.createElement("div");
+        hintLine.className = "outfit-note";
+        hintLine.textContent = "点开段落可调字段权重，点「选词」弹出完整检索面板指定具体单品。";
+        cTop.appendChild(hintLine);
+        body.appendChild(cTop);
+
+        // 若正在进行全局关键词搜索，直接给出跨段命中的具体单品列表
+        const gq = String(S.treeQuery || "").trim().toLowerCase();
+        if (gq && S.poolsData) {
+          const toks = gq.split(/\s+/).filter(Boolean);
+          const hits = [];
+          for (const sec of sections) {
+            for (const f of sec.fields || []) {
+              if (f.key === "role") continue;
+              for (const opt of f.opts || []) {
+                const hay = `${opt.zh || ""} ${opt.en || ""} ${f.lab || f.key} ${sec.title || ""}`.toLowerCase();
+                if (toks.every((t) => hay.includes(t))) {
+                  hits.push({ sec, f, opt });
+                  if (hits.length >= 60) break;
+                }
+              }
+              if (hits.length >= 60) break;
+            }
+            if (hits.length >= 60) break;
+          }
+
+          const cRes = document.createElement("div");
+          cRes.className = "m-card";
+          cRes.innerHTML = `<div class="m-card-head"><span>搜索结果</span><span class="m-card-sub">命中 ${hits.length}${hits.length >= 60 ? "+" : ""} 条</span></div>`;
+          if (!hits.length) {
+            cRes.appendChild(Object.assign(document.createElement("div"), {
+              className: "m-card-sub",
+              textContent: "未找到匹配的词条",
+            }));
+          } else {
+            const list = document.createElement("div");
+            list.className = "wtree-opt-list";
+            for (const { f, opt } of hits) {
+              const curV = wObj.options?.[f.key]?.[opt.en];
+              const row = document.createElement("div");
+              row.className = "wtree-opt-row" + (curV !== undefined ? " is-tuned" : "");
+              const tx = document.createElement("div");
+              tx.className = "wtree-opt-txt";
+              tx.innerHTML = `<span class="wtree-opt-zh">${(opt.zh || opt.en).replace(/</g, "&lt;")}${opt.level > 0 ? ` <span style="color:var(--amber);font-size:10px;">L${opt.level}</span>` : ""}</span><span class="wtree-opt-en">${(f.lab || f.key).replace(/</g, "&lt;")} · ${(opt.en || "(空)").replace(/</g, "&lt;")}</span>`;
+              row.append(tx, mkWeightGroup(curV, (v) => applyPoolOptionWeight(f, opt, v)));
+              list.appendChild(row);
+            }
+            cRes.appendChild(list);
+          }
+          body.appendChild(cRes);
         }
-        cSec.append(qRow, sg);
-        body.appendChild(cSec);
+
+        // 2. 15 段落手风琴列表
+        if (!S.poolsData) {
+          body.appendChild(Object.assign(document.createElement("div"), {
+            className: "empty-state",
+            textContent: "正在加载完整 15 段落词库...",
+          }));
+        } else {
+          for (const sec of sections) {
+            const isOff = offSet.has(sec.id);
+            const isOpen = S.treeOpenSecs.has(sec.id);
+            const secTitle = String(sec.title || sec.id).replace(/^🔞\s*/, "");
+            const fields = (sec.fields || []).filter((f) => f.key !== "role");
+
+            // 统计本段内已调字段+词条数
+            let secTuned = 0;
+            for (const f of fields) {
+              if (wObj.fields[f.key] !== undefined) secTuned += 1;
+              const bag = wObj.options[f.key];
+              if (bag) secTuned += Object.keys(bag).length;
+            }
+
+            const secEl = document.createElement("div");
+            secEl.className = "wtree-sec" + (isOff ? " is-off" : "");
+
+            const hd = document.createElement("div");
+            hd.className = "wtree-hd";
+            const hdLeft = document.createElement("div");
+            hdLeft.className = "wtree-hd-left";
+            const arw = document.createElement("span");
+            arw.className = "wtree-arw";
+            arw.textContent = isOpen ? "▼" : "▶";
+            const tt = document.createElement("span");
+            tt.className = "wtree-title";
+            tt.textContent = secTitle;
+            hdLeft.append(arw, tt);
+            if (secTuned > 0) {
+              const bd = document.createElement("span");
+              bd.className = "wtree-badge";
+              bd.textContent = `调 ${secTuned}`;
+              hdLeft.appendChild(bd);
+            }
+
+            const togBtn = document.createElement("button");
+            togBtn.type = "button";
+            togBtn.className = "wtree-wbtn " + (isOff ? "is-zero" : "is-hi");
+            togBtn.textContent = isOff ? "关" : "开";
+            togBtn.onclick = async (ev) => {
+              ev.stopPropagation();
+              haptic(6);
+              if (isOff) delete wObj.sections[sec.id];
+              else wObj.sections[sec.id] = 0;
+              await commitWeights();
+            };
+
+            hd.onclick = () => {
+              haptic(5);
+              if (S.treeOpenSecs.has(sec.id)) S.treeOpenSecs.delete(sec.id);
+              else S.treeOpenSecs.add(sec.id);
+              renderCraft();
+            };
+            hd.append(hdLeft, togBtn);
+            secEl.appendChild(hd);
+
+            if (isOpen) {
+              const sBody = document.createElement("div");
+              sBody.className = "wtree-body";
+
+              if (!fields.length) {
+                sBody.appendChild(Object.assign(document.createElement("div"), {
+                  className: "m-card-sub",
+                  textContent: "该段无细分字段（角色请在「角色」页选择）",
+                }));
+              } else {
+                for (const f of fields) {
+                  const optBag = wObj.options[f.key] || {};
+                  const optTunedKeys = Object.keys(optBag);
+                  const forcedEn = optTunedKeys.find((k) => Number(optBag[k]) >= 3);
+                  const forcedObj = forcedEn ? (f.opts || []).find((o) => o.en === forcedEn) : null;
+                  const fWeight = wObj.fields[f.key];
+                  const optLen = (f.opts || []).length;
+
+                  const fCard = document.createElement("div");
+                  fCard.className = "wtree-field";
+
+                  const fTop = document.createElement("div");
+                  fTop.className = "wtree-field-top";
+
+                  const fInfo = document.createElement("div");
+                  fInfo.className = "wtree-field-info";
+                  const fName = document.createElement("span");
+                  fName.className = "wtree-field-name";
+                  fName.textContent = f.lab || f.key;
+                  fInfo.appendChild(fName);
+
+                  if (forcedObj) {
+                    const fb = document.createElement("span");
+                    fb.className = "wtree-badge";
+                    fb.textContent = `必:${(forcedObj.zh || forcedObj.en).slice(0, 7)}`;
+                    fInfo.appendChild(fb);
+                  } else if (optTunedKeys.length > 0) {
+                    const ob = document.createElement("span");
+                    ob.className = "wtree-badge pri";
+                    ob.textContent = `已调 ${optTunedKeys.length} 词`;
+                    fInfo.appendChild(ob);
+                  }
+
+                  fTop.appendChild(fInfo);
+
+                  if (optLen > 0) {
+                    const oBtn = document.createElement("button");
+                    oBtn.type = "button";
+                    oBtn.className = "wtree-pick-btn" + (optTunedKeys.length > 0 ? " has-tuned" : "");
+                    oBtn.textContent = `选词 (${optLen}) ›`;
+                    oBtn.onclick = () => {
+                      haptic(6);
+                      S.fieldSheetKey = f.key;
+                      S.fieldSheetQuery = "";
+                      S.fieldSheetFilter = "all";
+                      openBottomSheet("field_options");
+                    };
+                    fTop.appendChild(oBtn);
+                  }
+
+                  fCard.appendChild(fTop);
+                  fCard.appendChild(mkWeightGroup(fWeight, async (val) => {
+                    setWeightVal(wObj.fields, f.key, val);
+                    await commitWeights();
+                  }, true));
+
+                  sBody.appendChild(fCard);
+                }
+              }
+              secEl.appendChild(sBody);
+            }
+
+            body.appendChild(secEl);
+          }
+        }
       }
     }
 
     else if (S.craftTab === "lora") {
-      // 已存配方
+      // LoRA 配方（含默认配方 + 纯底模 + 自定义配方新建 / 重命名 / 覆盖更新 / 删除）
+      const canEditRecipes = S.permissions?.edit_recipes !== false;
+      const activeLoras = getActiveLoraItems();
+      const defaultItems = Array.isArray(S.defaultLoraItems) ? S.defaultLoraItems : [];
+      const matchedRecipe = (S.recipes || []).find((r) => isLoraRecipeMatched(r.items, activeLoras)) || null;
+      const hitDefaultRecipe = isLoraRecipeMatched(defaultItems, activeLoras);
+      const hitEmptyLora = activeLoras.length === 0;
+
+      // 解析当前选中的可管理配方（优先手动选中，否则默认跟随当前命中的已存配方）
+      let selectedRecipe = (S.recipes || []).find((r) => r.id === S.selectedRecipeId) || null;
+      if (S.selectedRecipeId && !selectedRecipe) S.selectedRecipeId = "";
+      const managedRecipe = selectedRecipe || matchedRecipe || null;
+      if (S.recipeFormMode === "rename" && !managedRecipe) {
+        S.recipeFormMode = null;
+      }
+
       const cRec = document.createElement("div");
       cRec.className = "m-card";
+
       const rh = document.createElement("div");
       rh.className = "m-card-head";
-      rh.innerHTML = `<span>已存 LoRA 配方</span>`;
-      const addRec = document.createElement("button");
-      addRec.type = "button";
-      addRec.className = "mini-link";
-      addRec.textContent = "+ 存为配方";
-      addRec.onclick = async () => {
-        haptic(8);
-        const used = new Set(S.recipes.map((r) => r.name));
-        let idx = 1;
-        while (used.has(`配方${idx}`)) idx++;
-        const defaultName = `配方${idx}`;
-        const activeItems = [];
-        for (const cat of S.config.lora_categories?.categories || []) {
-          for (const it of cat.items || []) {
-            if (it.active) activeItems.push({ name: it.name, strength: it.strength, clipStrength: it.clipStrength ?? it.strength });
-          }
-        }
-        const next = [...S.recipes, { id: `r_${Date.now().toString(36)}`, name: defaultName, items: activeItems, updatedAt: Date.now() }];
-        const res = await apiJson("/anima-card-pool/lora_recipes", { method: "POST", body: JSON.stringify({ recipes: next }) });
-        S.recipes = res.recipes || next;
-        renderCraft();
-        showToast(`已存为「${defaultName}」`);
-      };
-      rh.appendChild(addRec);
+      const rhLeft = document.createElement("div");
+      rhLeft.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
+      const rhTitle = document.createElement("span");
+      rhTitle.textContent = "LoRA 配方";
+      const rhSub = document.createElement("span");
+      rhSub.className = "m-card-sub";
+      if (matchedRecipe) rhSub.textContent = `当前: ${matchedRecipe.name}`;
+      else if (hitDefaultRecipe) rhSub.textContent = "当前: 默认配方";
+      else if (hitEmptyLora) rhSub.textContent = "当前: 纯底模";
+      else rhSub.textContent = `已启 ${activeLoras.length} 个`;
+      rhLeft.append(rhTitle, rhSub);
+      rh.appendChild(rhLeft);
 
+      if (canEditRecipes) {
+        const addRec = document.createElement("button");
+        addRec.type = "button";
+        addRec.className = "mini-link";
+        addRec.textContent = S.recipeFormMode === "create" ? "收起" : "+ 存为配方";
+        addRec.onclick = () => {
+          haptic(8);
+          if (S.recipeFormMode === "create") {
+            S.recipeFormMode = null;
+          } else {
+            S.recipeFormMode = "create";
+            S.recipeFormDraft = nextDefaultRecipeName();
+          }
+          S.recipeDelArmedId = "";
+          renderCraft();
+          if (S.recipeFormMode === "create") {
+            const ni = body.querySelector("input.recipe-name-inp");
+            if (ni) { ni.focus(); ni.select(); }
+          }
+        };
+        rh.appendChild(addRec);
+      }
+      cRec.appendChild(rh);
+
+      // 内联新建 / 重命名表单
+      if (canEditRecipes && (S.recipeFormMode === "create" || (S.recipeFormMode === "rename" && managedRecipe))) {
+        const isRename = S.recipeFormMode === "rename";
+        const fRow = document.createElement("div");
+        fRow.className = "inline-form-row";
+
+        const fInp = document.createElement("input");
+        fInp.className = "m-input recipe-name-inp";
+        fInp.maxLength = 40;
+        fInp.placeholder = isRename ? "输入新的配方名称" : "输入配方名称";
+        fInp.value = S.recipeFormDraft || "";
+        fInp.oninput = () => { S.recipeFormDraft = fInp.value; };
+
+        const submitRecipeForm = async () => {
+          const name = String(fInp.value || "").trim().slice(0, 40);
+          if (!name) {
+            showToast("请输入配方名称", 2200);
+            fInp.focus();
+            return;
+          }
+          haptic(10);
+          if (isRename && managedRecipe) {
+            if (name === String(managedRecipe.name || "").trim()) {
+              S.recipeFormMode = null;
+              S.recipeFormDraft = "";
+              renderCraft();
+              return;
+            }
+            const dup = (S.recipes || []).some(
+              (r) => r.id !== managedRecipe.id && String(r.name || "").trim().toLowerCase() === name.toLowerCase()
+            );
+            if (dup) {
+              showToast(`已存在同名配方「${name}」`, 2400);
+              fInp.focus();
+              return;
+            }
+            try {
+              const next = (S.recipes || []).map((r) => (
+                r.id === managedRecipe.id ? { ...r, name, updatedAt: Date.now() } : r
+              ));
+              const res = await apiJson("/anima-card-pool/lora_recipes", {
+                method: "POST",
+                body: JSON.stringify({ recipes: next }),
+              });
+              S.recipes = Array.isArray(res.recipes) ? res.recipes : next;
+              S.selectedRecipeId = managedRecipe.id;
+              S.recipeFormMode = null;
+              S.recipeFormDraft = "";
+              renderSummaryPill();
+              renderCraft();
+              showToast(`已重命名为「${name}」`);
+            } catch (err) {
+              showToast("重命名配方失败: " + err.message, 3200);
+            }
+          } else {
+            const dup = (S.recipes || []).some(
+              (r) => String(r.name || "").trim().toLowerCase() === name.toLowerCase()
+            );
+            if (dup) {
+              showToast(`配方「${name}」已存在，请换个名称或用覆盖更新`, 2600);
+              fInp.focus();
+              return;
+            }
+            try {
+              const newId = `r_${Date.now().toString(36)}`;
+              const items = getActiveLoraItems();
+              const next = [...(S.recipes || []), { id: newId, name, items, updatedAt: Date.now() }];
+              const res = await apiJson("/anima-card-pool/lora_recipes", {
+                method: "POST",
+                body: JSON.stringify({ recipes: next }),
+              });
+              S.recipes = Array.isArray(res.recipes) ? res.recipes : next;
+              S.selectedRecipeId = newId;
+              S.recipeFormMode = null;
+              S.recipeFormDraft = "";
+              renderSummaryPill();
+              renderCraft();
+              showToast(`已存为配方「${name}」(${items.length}个)`);
+            } catch (err) {
+              showToast("保存配方失败: " + err.message, 3200);
+            }
+          }
+        };
+
+        fInp.onkeydown = (e) => {
+          if (e.key === "Enter") { e.preventDefault(); submitRecipeForm(); }
+          else if (e.key === "Escape") { S.recipeFormMode = null; renderCraft(); }
+        };
+
+        const okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "inline-btn pri";
+        okBtn.textContent = isRename ? "改名" : "保存";
+        okBtn.onclick = submitRecipeForm;
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "inline-btn";
+        cancelBtn.textContent = "取消";
+        cancelBtn.onclick = () => {
+          S.recipeFormMode = null;
+          renderCraft();
+        };
+
+        fRow.append(fInp, okBtn, cancelBtn);
+        cRec.appendChild(fRow);
+      }
+
+      // 配方胶囊区：固定「默认配方」+「纯底模 (0)」+ 所有已存配方
       const cwRec = document.createElement("div");
       cwRec.className = "chip-wrap";
-      if (!S.recipes.length) {
-        cwRec.innerHTML = `<span class="m-card-sub">暂无已存配方</span>`;
-      } else {
-        for (const r of S.recipes) {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "choice-chip";
-          b.textContent = `${r.name} (${(r.items || []).length})`;
-          b.onclick = async () => {
-            haptic(8);
-            const tMap = new Map((r.items || []).map((it) => [it.name.toLowerCase(), it]));
-            for (const cat of S.config.lora_categories?.categories || []) {
-              for (const it of cat.items || []) {
-                const hit = tMap.get(it.name.toLowerCase());
-                if (hit) {
-                  it.active = true;
-                  it.strength = Number(hit.strength);
-                  it.clipStrength = Number(hit.clipStrength ?? hit.strength);
-                } else {
-                  it.active = false;
-                }
-              }
-            }
-            await saveConfig();
+
+      const defChip = document.createElement("button");
+      defChip.type = "button";
+      defChip.className = "choice-chip amber" + (hitDefaultRecipe ? " active" : "");
+      defChip.textContent = `默认配方 (${defaultItems.length})`;
+      defChip.onclick = async () => {
+        haptic(8);
+        const applied = applyLoraItemsList(defaultItems);
+        S.selectedRecipeId = "";
+        S.recipeFormMode = null;
+        S.recipeDelArmedId = "";
+        await saveConfig();
+        renderSummaryPill();
+        renderCraft();
+        showToast(`已套用默认配方 (${applied}个)`);
+      };
+      cwRec.appendChild(defChip);
+
+      const zeroChip = document.createElement("button");
+      zeroChip.type = "button";
+      zeroChip.className = "choice-chip" + (hitEmptyLora ? " active" : "");
+      zeroChip.textContent = "纯底模 (0)";
+      zeroChip.onclick = async () => {
+        haptic(8);
+        applyLoraItemsList([]);
+        S.selectedRecipeId = "";
+        S.recipeFormMode = null;
+        S.recipeDelArmedId = "";
+        await saveConfig();
+        renderSummaryPill();
+        renderCraft();
+        showToast("已关闭全部 LoRA（纯底模）");
+      };
+      cwRec.appendChild(zeroChip);
+
+      for (const r of S.recipes || []) {
+        const isHit = isLoraRecipeMatched(r.items, activeLoras);
+        const isSel = managedRecipe && managedRecipe.id === r.id;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-chip" + (isHit ? " active" : "") + (isSel && !isHit ? " is-selected" : "");
+        b.textContent = `${r.name} (${(r.items || []).length})`;
+        b.onclick = async () => {
+          haptic(8);
+          applyLoraItemsList(r.items || []);
+          S.selectedRecipeId = r.id;
+          S.recipeDelArmedId = "";
+          if (S.recipeFormMode === "rename") S.recipeFormMode = null;
+          await saveConfig();
+          renderSummaryPill();
+          renderCraft();
+          showToast(`已套用「${r.name}」`);
+        };
+        cwRec.appendChild(b);
+      }
+      cRec.appendChild(cwRec);
+
+      // 已选/命中已存配方时的内联管理条（重命名 / 覆盖更新 / 二次确认删除）
+      if (canEditRecipes && managedRecipe) {
+        const mBar = document.createElement("div");
+        mBar.className = "inline-manage-bar";
+
+        const mLbl = document.createElement("span");
+        mLbl.className = "inline-manage-label";
+        mLbl.textContent = `已选：${managedRecipe.name}`;
+
+        const renBtn = document.createElement("button");
+        renBtn.type = "button";
+        renBtn.className = "inline-btn" + (S.recipeFormMode === "rename" ? " pri" : "");
+        renBtn.textContent = "重命名";
+        renBtn.onclick = () => {
+          haptic(8);
+          if (S.recipeFormMode === "rename") {
+            S.recipeFormMode = null;
+          } else {
+            S.selectedRecipeId = managedRecipe.id;
+            S.recipeFormMode = "rename";
+            S.recipeFormDraft = String(managedRecipe.name || "");
+          }
+          S.recipeDelArmedId = "";
+          renderCraft();
+          if (S.recipeFormMode === "rename") {
+            const ni = body.querySelector("input.recipe-name-inp");
+            if (ni) { ni.focus(); ni.select(); }
+          }
+        };
+
+        const updBtn = document.createElement("button");
+        updBtn.type = "button";
+        updBtn.className = "inline-btn";
+        updBtn.textContent = "覆盖更新";
+        updBtn.onclick = async () => {
+          haptic(10);
+          try {
+            const items = getActiveLoraItems();
+            const next = (S.recipes || []).map((r) => (
+              r.id === managedRecipe.id ? { ...r, items, updatedAt: Date.now() } : r
+            ));
+            const res = await apiJson("/anima-card-pool/lora_recipes", {
+              method: "POST",
+              body: JSON.stringify({ recipes: next }),
+            });
+            S.recipes = Array.isArray(res.recipes) ? res.recipes : next;
+            S.selectedRecipeId = managedRecipe.id;
+            S.recipeDelArmedId = "";
             renderSummaryPill();
             renderCraft();
-            showToast(`已套用「${r.name}」`);
-          };
-          cwRec.appendChild(b);
-        }
+            showToast(`已用当前 LoRA 更新「${managedRecipe.name}」(${items.length}个)`);
+          } catch (err) {
+            showToast("更新配方失败: " + err.message, 3200);
+          }
+        };
+
+        const isArmed = S.recipeDelArmedId === managedRecipe.id;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "inline-btn danger" + (isArmed ? " armed" : "");
+        delBtn.textContent = isArmed ? "确认删除" : "删除";
+        delBtn.onclick = async () => {
+          haptic(10);
+          if (S.recipeDelArmedId !== managedRecipe.id) {
+            S.recipeDelArmedId = managedRecipe.id;
+            clearTimeout(S.recipeDelTimer);
+            S.recipeDelTimer = setTimeout(() => {
+              if (S.recipeDelArmedId === managedRecipe.id) {
+                S.recipeDelArmedId = "";
+                if (S.activeTab === "craft" && S.craftTab === "lora") renderCraft();
+              }
+            }, 3500);
+            renderCraft();
+            showToast(`再点一次确认删除配方「${managedRecipe.name}」`, 2400);
+            return;
+          }
+          clearTimeout(S.recipeDelTimer);
+          S.recipeDelArmedId = "";
+          try {
+            const targetId = managedRecipe.id;
+            const targetName = managedRecipe.name;
+            const next = (S.recipes || []).filter((r) => r.id !== targetId);
+            const res = await apiJson("/anima-card-pool/lora_recipes", {
+              method: "POST",
+              body: JSON.stringify({ recipes: next }),
+            });
+            S.recipes = Array.isArray(res.recipes) ? res.recipes : next;
+            if (S.selectedRecipeId === targetId) S.selectedRecipeId = "";
+            if (S.recipeFormMode === "rename") S.recipeFormMode = null;
+            renderSummaryPill();
+            renderCraft();
+            showToast(`已删除配方「${targetName}」`);
+          } catch (err) {
+            showToast("删除配方失败: " + err.message, 3200);
+          }
+        };
+
+        mBar.append(mLbl, renBtn, updBtn, delBtn);
+        cRec.appendChild(mBar);
       }
-      cRec.append(rh, cwRec);
+
       body.appendChild(cRec);
 
       // 各分类 LoRA 列表
@@ -4967,6 +7261,7 @@
             it.active = chk.checked;
             await saveConfig();
             renderSummaryPill();
+            renderCraft();
           };
           const sl = document.createElement("span");
           sl.className = "m-slider";
@@ -4988,6 +7283,8 @@
             it.strength = v;
             it.clipStrength = v;
             await saveConfig();
+            renderSummaryPill();
+            renderCraft();
           };
           rRow.append(rng, vEl);
 
@@ -5021,6 +7318,11 @@
 
   function renderBottomSheet() {
     const body = $("sheetBody");
+    const sheetKey = S.openSheet === "outfit_override"
+      ? `outfit_override:${S.overrideSheetField}`
+      : (S.openSheet === "field_options" ? `field_options:${S.fieldSheetKey}` : String(S.openSheet || ""));
+    const keepTop = body.dataset.sheetKey === sheetKey ? body.scrollTop : 0;
+    body.dataset.sheetKey = sheetKey;
     body.innerHTML = "";
 
     if (S.openSheet === "settings") {
@@ -5068,19 +7370,24 @@
       // 局域网 / 服务器设置
       const netItem = document.createElement("div");
       netItem.className = "sheet-row-item";
+      const showLan = S.permissions?.show_lan_urls !== false;
       const lanDesc = window.AnimaAndroid
         ? "打开客户端地址配置弹窗"
-        : (S.lanUrls[0] || S.localUrl || location.href);
+        : (showLan ? (S.lanUrls[0] || S.localUrl || location.href) : "独立访客隔离空间（仅本人卡池可见）");
       netItem.innerHTML = `
         <div class="sheet-row-left">
           ${IC.server}
           <div>
-            <div class="sheet-row-title">${window.AnimaAndroid ? "服务器连接配置" : "复制局域网访问地址"}</div>
+            <div class="sheet-row-title">${window.AnimaAndroid ? "服务器连接配置" : (showLan ? "复制局域网访问地址" : "当前访客独立空间")}</div>
             <div class="sheet-row-desc">${lanDesc}</div>
           </div>
         </div>
-        <span class="m-chip">${window.AnimaAndroid ? "配置" : "复制"}</span>`;
+        <span class="m-chip">${window.AnimaAndroid ? "配置" : (showLan ? "复制" : "隔离中")}</span>`;
       netItem.onclick = async () => {
+        if (!window.AnimaAndroid && !showLan) {
+          showToast("当前为独立访客空间，与主机卡池及图库完全隔离");
+          return;
+        }
         closeBottomSheet();
         if (window.AnimaAndroid && typeof window.AnimaAndroid.openSettings === "function") {
           window.AnimaAndroid.openSettings();
@@ -5100,6 +7407,100 @@
         }
       };
       body.appendChild(netItem);
+
+      // 主人专属：朋友独立隔离入口管理
+      if (S.permissions?.admin_panel && S.friendGateway) {
+        const fg = S.friendGateway;
+        const fgCard = document.createElement("div");
+        fgCard.className = "m-card";
+        fgCard.style.marginTop = "4px";
+        const bestGuestUrl = (fg.guest_urls && fg.guest_urls[0]) || `http://<EasyTier_IP>:${fg.port || 8199}/anima-mobile`;
+        const statusLbl = fg.running
+          ? `运行中 :${fg.port} · 朋友卡池 ${fg.guest_card_count || 0} 张`
+          : (fg.enabled ? `未启动 (${fg.last_error || "重启 ComfyUI 生效"})` : "已停用");
+        fgCard.innerHTML = `
+          <div class="m-card-head">
+            <span>朋友独立隔离入口</span>
+            <span class="m-card-sub" style="color:${fg.running ? "var(--green)" : "var(--amber)"};">${statusLbl}</span>
+          </div>
+          <div class="m-card-sub" style="line-height:1.5;word-break:break-all;">
+            地址：${bestGuestUrl}<br/>
+            隔离策略：独立卡池 #2 · 隐藏你的图库与卡池 · 隐藏桌面后台 · ${fg.has_passcode ? "已开启访问口令" : "未设口令（靠 EasyTier 私密组网保护）"}
+          </div>`;
+        const fgActs = document.createElement("div");
+        fgActs.className = "chip-wrap";
+        fgActs.style.marginTop = "4px";
+
+        const copyFgBtn = document.createElement("button");
+        copyFgBtn.type = "button";
+        copyFgBtn.className = "choice-chip active";
+        copyFgBtn.textContent = "复制朋友地址";
+        copyFgBtn.onclick = async () => {
+          haptic(8);
+          try {
+            await navigator.clipboard.writeText(bestGuestUrl);
+            showToast(`已复制朋友入口：${bestGuestUrl}`, 3200);
+          } catch (_) {
+            showToast(`朋友入口：${bestGuestUrl}`, 3600);
+          }
+        };
+
+        const pwFgBtn = document.createElement("button");
+        pwFgBtn.type = "button";
+        pwFgBtn.className = "choice-chip";
+        pwFgBtn.textContent = fg.has_passcode ? "修改/取消口令" : "设置访问口令";
+        pwFgBtn.onclick = async () => {
+          haptic(8);
+          const input = window.prompt(
+            "设置朋友入口访问口令（留空确定则取消口令，立即生效）：",
+            ""
+          );
+          if (input === null) return;
+          try {
+            const res = await apiJson("/anima-mobile/api/friend/config", {
+              method: "POST",
+              body: JSON.stringify({ passcode: input.trim() }),
+            });
+            if (res?.friend_gateway) S.friendGateway = res.friend_gateway;
+            renderBottomSheet();
+            showToast(input.trim() ? "已开启朋友入口访问口令（立即生效）" : "已取消访问口令");
+          } catch (err) {
+            showToast("更新口令失败: " + err.message, 3200);
+          }
+        };
+
+        let clrFgArmed = false;
+        const clrFgBtn = document.createElement("button");
+        clrFgBtn.type = "button";
+        clrFgBtn.className = "choice-chip";
+        clrFgBtn.style.color = "var(--red)";
+        clrFgBtn.textContent = `清空朋友池 (${fg.guest_card_count || 0})`;
+        clrFgBtn.onclick = async () => {
+          if (!clrFgArmed) {
+            haptic(12);
+            clrFgArmed = true;
+            clrFgBtn.textContent = "再点确认清空";
+            setTimeout(() => {
+              clrFgArmed = false;
+              if (clrFgBtn.isConnected) clrFgBtn.textContent = `清空朋友池 (${S.friendGateway?.guest_card_count || 0})`;
+            }, 2600);
+            return;
+          }
+          clrFgArmed = false;
+          try {
+            const res = await apiJson("/anima-mobile/api/friend/clear_pool", { method: "POST", body: "{}" });
+            if (res?.friend_gateway) S.friendGateway = res.friend_gateway;
+            renderBottomSheet();
+            showToast("已清空朋友独立卡池");
+          } catch (err) {
+            showToast("清空失败: " + err.message, 3200);
+          }
+        };
+
+        fgActs.append(copyFgBtn, pwFgBtn, clrFgBtn);
+        fgCard.appendChild(fgActs);
+        body.appendChild(fgCard);
+      }
 
       // 刷新页面
       const refItem = document.createElement("div");
@@ -5227,10 +7628,11 @@
       body.appendChild(sec1);
 
       // 规格与比例
+      const { facets: activeFacets } = getActiveGalleryFacets();
       const sec2 = document.createElement("div");
       sec2.className = "m-card";
       sec2.innerHTML = `<div class="m-card-head"><span>分辨率规格与画幅比例</span></div>`;
-      const tc = S.galleryFacets.tiers || {};
+      const tc = activeFacets.tiers || {};
       const rowT = document.createElement("div");
       rowT.className = "chip-wrap";
       for (const [k, lbl, amb] of [
@@ -5247,7 +7649,7 @@
         b.onclick = () => { S.galleryTier = k; S.galleryRenderLimit = 48; renderGallery(); renderBottomSheet(); };
         rowT.appendChild(b);
       }
-      const rc = S.galleryFacets.ratios || {};
+      const rc = activeFacets.ratios || {};
       const rowR = document.createElement("div");
       rowR.className = "chip-wrap";
       for (const rk of RATIO_ORDER) {
@@ -5263,7 +7665,7 @@
       body.appendChild(sec2);
 
       // 文件前缀分类
-      const prefs = S.galleryFacets.prefixes || [];
+      const prefs = activeFacets.prefixes || [];
       if (prefs.length) {
         const sec3 = document.createElement("div");
         sec3.className = "m-card";
@@ -5394,16 +7796,19 @@
             renderCraft();
           };
 
-          const starBtn = document.createElement("button");
-          starBtn.type = "button";
-          starBtn.className = "work-star-btn" + (isFav ? " on" : "");
-          starBtn.innerHTML = isFav ? IC.star : IC.starOff;
-          starBtn.onclick = (e) => {
-            e.stopPropagation();
-            toggleWorkFavorite(wk.id);
-          };
-
-          acts.append(poolBtn, starBtn);
+          if (S.permissions?.edit_wardrobe_prefs !== false) {
+            const starBtn = document.createElement("button");
+            starBtn.type = "button";
+            starBtn.className = "work-star-btn" + (isFav ? " on" : "");
+            starBtn.innerHTML = isFav ? IC.star : IC.starOff;
+            starBtn.onclick = (e) => {
+              e.stopPropagation();
+              toggleWorkFavorite(wk.id);
+            };
+            acts.append(poolBtn, starBtn);
+          } else {
+            acts.append(poolBtn);
+          }
           row.append(main, acts);
           row.onclick = () => {
             haptic(6);
@@ -5529,6 +7934,288 @@
         }
       }
     }
+
+    else if (S.openSheet === "outfit_override") {
+      const field = S.overrideSheetField === "shoes" ? "shoes" : "socks";
+      const isSocks = field === "socks";
+      const title = isSocks ? "丝袜覆盖" : "鞋子覆盖";
+      const bareVal = isSocks ? "barefoot" : "bare feet";
+      const bareLabel = isSocks ? "不穿 · 裸足" : "不穿 · 赤足";
+      const fld = findPoolField(field);
+      const opts = fld?.opts || [];
+      const curVal = String(S.outfitLib?.overrides?.[field] || "");
+
+      $("sheetTitle").textContent = `${title}${opts.length ? ` (${opts.length} 项)` : ""}`;
+
+      const applyOverride = async (val, labelTxt) => {
+        haptic(6);
+        try {
+          const res = await apiJson("/anima-wardrobe-v6/outfit-library/override", {
+            method: "POST",
+            body: JSON.stringify({ field, value: val }),
+          });
+          if (res.library) S.outfitLib = res.library;
+          closeBottomSheet();
+          renderCraft();
+          showToast(val ? `已指定${title}：${labelTxt}` : `${title}已恢复跟随服装库`);
+        } catch (err) {
+          showToast("覆盖设置失败: " + err.message, 3000);
+        }
+      };
+
+      // 搜索框（带中文 IME 保护）
+      const sInp = document.createElement("input");
+      sInp.className = "m-input";
+      sInp.placeholder = isSocks
+        ? "搜索丝袜：黑丝 / 白丝 / 过膝 / 渔网 / 裸足..."
+        : "搜索鞋子：高跟 / 乐福 / 玛丽珍 / 长靴 / 赤足...";
+      sInp.value = S.overrideSheetQuery || "";
+      let ovIme = false;
+      const applyOvQ = () => {
+        S.overrideSheetQuery = sInp.value;
+        renderBottomSheet();
+        const ni = body.querySelector("input.m-input");
+        if (ni) { ni.focus(); ni.selectionStart = ni.selectionEnd = ni.value.length; }
+      };
+      sInp.addEventListener("compositionstart", () => { ovIme = true; });
+      sInp.addEventListener("compositionend", () => { ovIme = false; applyOvQ(); });
+      sInp.oninput = () => { if (!ovIme) applyOvQ(); };
+      body.appendChild(sInp);
+
+      if (!S.poolsData) {
+        body.appendChild(Object.assign(document.createElement("div"), {
+          className: "empty-state",
+          style: "padding:28px 16px;",
+          textContent: "正在加载词库选项...",
+        }));
+      } else {
+        const q = String(S.overrideSheetQuery || "").trim().toLowerCase();
+
+        // 常用快捷胶囊（无搜索词时置顶，一键直达高频项）
+        if (!q) {
+          const quickPresets = isSocks
+            ? [
+                ["", "跟随服装库"],
+                ["barefoot", "不穿 · 裸足"],
+                ["black thighhighs", "黑色过膝袜"],
+                ["white thighhighs", "白色过膝袜"],
+                ["black pantyhose", "黑色连裤袜"],
+                ["white pantyhose", "白色连裤袜"],
+                ["fishnet thighhighs", "渔网袜"],
+                ["ankle socks", "短袜"],
+              ]
+            : [
+                ["", "跟随服装库"],
+                ["bare feet", "不穿 · 赤足"],
+                ["loafers", "乐福鞋"],
+                ["high heels", "高跟鞋"],
+                ["mary janes", "玛丽珍鞋"],
+                ["thigh boots", "过膝长靴"],
+                ["sneakers", "运动鞋"],
+                ["sandals", "凉鞋"],
+              ];
+          const validSet = new Set(["", ...opts.map((o) => o.en)]);
+          const qLbl = document.createElement("div");
+          qLbl.className = "sheet-sec-label";
+          qLbl.textContent = "常用快捷";
+          const qWrap = document.createElement("div");
+          qWrap.className = "chip-wrap";
+          for (const [enVal, zhLbl] of quickPresets) {
+            if (!validSet.has(enVal)) continue;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "choice-chip" + (curVal === enVal ? " active" : "");
+            b.textContent = zhLbl;
+            b.onclick = () => applyOverride(enVal, zhLbl);
+            qWrap.appendChild(b);
+          }
+          body.append(qLbl, qWrap);
+
+          const aLbl = document.createElement("div");
+          aLbl.className = "sheet-sec-label";
+          aLbl.textContent = `全部款式 (${opts.length})`;
+          body.appendChild(aLbl);
+        }
+
+        // 完整单选列表（与「作品分类选择」完全统一的 .work-row-item 风格）
+        const listWrap = document.createElement("div");
+        listWrap.style.cssText = "display:flex;flex-direction:column;gap:7px;";
+
+        const appendRow = (val, zh, sub, level = 0) => {
+          const isSel = curVal === val;
+          const row = document.createElement("div");
+          row.className = "work-row-item" + (isSel ? " active" : "");
+          const main = document.createElement("div");
+          main.className = "work-row-main";
+          const lvHtml = level > 0 ? ` <span style="color:var(--amber);font-size:10.5px;">L${level}</span>` : "";
+          main.innerHTML = `<div class="work-row-zh">${zh.replace(/</g, "&lt;")}${lvHtml}</div><div class="work-row-en">${sub.replace(/</g, "&lt;")}</div>`;
+          row.appendChild(main);
+          if (isSel) {
+            const ck = document.createElement("span");
+            ck.style.cssText = "color:var(--primary);flex-shrink:0;display:inline-flex;";
+            ck.innerHTML = IC.check;
+            row.appendChild(ck);
+          }
+          row.onclick = () => applyOverride(val, zh);
+          listWrap.appendChild(row);
+        };
+
+        if (!q || "跟随服装库 默认 自动".includes(q)) {
+          appendRow("", "跟随服装库", "不覆盖，按所选服装套装或随机词库走");
+        }
+
+        const toks = q ? q.split(/\s+/).filter(Boolean) : [];
+        const matched = opts.filter((o) => {
+          if (!toks.length) return true;
+          const dispZh = o.en === bareVal ? bareLabel : (o.zh || "");
+          const hay = `${dispZh} ${o.zh || ""} ${o.en || ""}`.toLowerCase();
+          return toks.every((t) => hay.includes(t));
+        });
+
+        // 当前已选项置顶便于确认
+        matched.sort((a, b) => (b.en === curVal ? 1 : 0) - (a.en === curVal ? 1 : 0));
+
+        if (!matched.length && q) {
+          listWrap.appendChild(Object.assign(document.createElement("div"), {
+            className: "empty-state",
+            style: "padding:24px 16px;",
+            textContent: "没有匹配的款式",
+          }));
+        } else {
+          for (const o of matched) {
+            const dispZh = o.en === bareVal ? bareLabel : (o.zh || o.en);
+            appendRow(o.en, dispZh, o.en || "", o.level || 0);
+          }
+        }
+        body.appendChild(listWrap);
+      }
+    }
+
+    else if (S.openSheet === "field_options") {
+      const f = findPoolField(S.fieldSheetKey);
+      const w = S.config?.wardrobe || {};
+      const wObj = getWeightsObj(w);
+      if (!f) {
+        $("sheetTitle").textContent = "词条选择";
+        body.appendChild(Object.assign(document.createElement("div"), {
+          className: "empty-state",
+          style: "padding:28px 16px;",
+          textContent: S.poolsData ? "未找到该字段" : "正在加载词库...",
+        }));
+      } else {
+        const opts = f.opts || [];
+        const optBag = wObj.options[f.key] || {};
+        const tunedKeys = Object.keys(optBag);
+        const hasNsfw = opts.some((o) => (o.level || 0) > 0);
+        $("sheetTitle").textContent = `${f.lab || f.key} · ${opts.length} 词`;
+
+        // 搜索框 + 重置本项（带中文 IME 保护）
+        const sRow = document.createElement("div");
+        sRow.style.cssText = "display:flex;align-items:center;gap:6px;";
+        const sInp = document.createElement("input");
+        sInp.className = "m-input";
+        sInp.style.flex = "1";
+        sInp.placeholder = `搜索「${f.lab || f.key}」中文或英文词条...`;
+        sInp.value = S.fieldSheetQuery || "";
+        let fldIme = false;
+        const applyFldQ = () => {
+          S.fieldSheetQuery = sInp.value;
+          renderBottomSheet();
+          const ni = body.querySelector("input.m-input");
+          if (ni) { ni.focus(); ni.selectionStart = ni.selectionEnd = ni.value.length; }
+        };
+        sInp.addEventListener("compositionstart", () => { fldIme = true; });
+        sInp.addEventListener("compositionend", () => { fldIme = false; applyFldQ(); });
+        sInp.oninput = () => { if (!fldIme) applyFldQ(); };
+        sRow.appendChild(sInp);
+
+        if (tunedKeys.length > 0) {
+          const rstBtn = document.createElement("button");
+          rstBtn.type = "button";
+          rstBtn.className = "inline-btn danger";
+          rstBtn.style.height = "38px";
+          rstBtn.textContent = "重置";
+          rstBtn.onclick = async () => {
+            haptic(8);
+            delete wObj.options[f.key];
+            saveWeightsObj(w, wObj);
+            await saveConfig();
+            renderSummaryPill();
+            renderCraft();
+            renderBottomSheet();
+            showToast(`已重置「${f.lab || f.key}」全部词条权重`);
+          };
+          sRow.appendChild(rstBtn);
+        }
+        body.appendChild(sRow);
+
+        // 筛选胶囊行：全部 / 已调 / SFW / NSFW
+        const fRow = document.createElement("div");
+        fRow.className = "chip-wrap";
+        const filterDefs = [
+          ["all", `全部 (${opts.length})`],
+          ["tuned", `已调 (${tunedKeys.length})`],
+        ];
+        if (hasNsfw) {
+          filterDefs.push(["sfw", "全年龄"], ["nsfw", "L1+"]);
+        }
+        for (const [fk, flbl] of filterDefs) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-chip" + (S.fieldSheetFilter === fk ? " active" : "");
+          b.textContent = flbl;
+          b.onclick = () => {
+            haptic(5);
+            S.fieldSheetFilter = fk;
+            renderBottomSheet();
+          };
+          fRow.appendChild(b);
+        }
+        body.appendChild(fRow);
+
+        const q = String(S.fieldSheetQuery || "").trim().toLowerCase();
+        const toks = q ? q.split(/\s+/).filter(Boolean) : [];
+        const shown = opts.filter((o) => {
+          if (S.fieldSheetFilter === "tuned" && optBag[o.en] === undefined) return false;
+          if (S.fieldSheetFilter === "sfw" && (o.level || 0) > 0) return false;
+          if (S.fieldSheetFilter === "nsfw" && (o.level || 0) <= 0) return false;
+          if (!toks.length) return true;
+          const hay = `${o.zh || ""} ${o.en || ""}`.toLowerCase();
+          return toks.every((t) => hay.includes(t));
+        });
+
+        // 已调词条置顶
+        shown.sort((a, b) => {
+          const av = optBag[a.en] !== undefined ? 1 : 0;
+          const bv = optBag[b.en] !== undefined ? 1 : 0;
+          return bv - av;
+        });
+
+        const list = document.createElement("div");
+        list.className = "wtree-opt-list";
+        if (!shown.length) {
+          list.appendChild(Object.assign(document.createElement("div"), {
+            className: "empty-state",
+            style: "padding:24px 16px;",
+            textContent: S.fieldSheetFilter === "tuned" ? "本项还没有单独调过词条权重" : "没有匹配的词条",
+          }));
+        } else {
+          for (const opt of shown) {
+            const curV = optBag[opt.en];
+            const row = document.createElement("div");
+            row.className = "wtree-opt-row" + (curV !== undefined ? " is-tuned" : "");
+            const tx = document.createElement("div");
+            tx.className = "wtree-opt-txt";
+            tx.innerHTML = `<span class="wtree-opt-zh">${(opt.zh || opt.en).replace(/</g, "&lt;")}${opt.level > 0 ? ` <span style="color:var(--amber);font-size:10px;">L${opt.level}</span>` : ""}</span><span class="wtree-opt-en">${(opt.en || "(空)").replace(/</g, "&lt;")}</span>`;
+            row.append(tx, mkWeightGroup(curV, (v) => applyPoolOptionWeight(f, opt, v)));
+            list.appendChild(row);
+          }
+        }
+        body.appendChild(list);
+      }
+    }
+
+    body.scrollTop = keepTop;
   }
 
   // 底部抽屉跟手下滑关闭
@@ -5783,12 +8470,13 @@
 
   function makeGallerySpec(item) {
     if (!item) return null;
-    const tUrl = thumbUrl(item.rel_path, 720);
+    const tUrl = thumbUrl(item, 720);
     const fullUrl = viewUrl(item);
     const hasFull = S.lbFullCache.has(fullUrl);
+    const uKey = getGalleryItemKey(item);
     return {
-      key: "gal:" + item.rel_path,
-      itemKey: "gal:" + item.rel_path,
+      key: "gal:" + uKey,
+      itemKey: "gal:" + uKey,
       src: hasFull ? fullUrl : tUrl,
       upgradeUrl: hasFull ? null : fullUrl,
       fallbacks: [fullUrl],
@@ -5898,10 +8586,10 @@
     let moved = false;
     if (S.lbGalleryMode) {
       const list = getFilteredGalleryItems();
-      const idx = list.findIndex((it) => it.rel_path === S.lbGalleryPath);
+      const idx = list.findIndex((it) => getGalleryItemKey(it) === S.lbGalleryPath);
       const nextIdx = idx + delta;
       if (idx !== -1 && nextIdx >= 0 && nextIdx < list.length) {
-        S.lbGalleryPath = list[nextIdx].rel_path;
+        S.lbGalleryPath = getGalleryItemKey(list[nextIdx]);
         moved = true;
       }
     } else if (!S.lbLiveMode) {
@@ -5973,7 +8661,7 @@
     if (S.lbLiveMode) return { hasPrev: false, hasNext: false };
     if (S.lbGalleryMode) {
       const list = getFilteredGalleryItems();
-      const idx = list.findIndex((it) => it.rel_path === S.lbGalleryPath);
+      const idx = list.findIndex((it) => getGalleryItemKey(it) === S.lbGalleryPath);
       return { hasPrev: idx > 0, hasNext: idx >= 0 && idx < list.length - 1 };
     }
     const list = getFilteredCards();
@@ -6137,10 +8825,12 @@
   function renderGalleryLightbox() {
     ensurePager();
     const list = getFilteredGalleryItems();
-    const idx = list.findIndex((it) => it.rel_path === S.lbGalleryPath);
-    const item = list[idx] || S.galleryItems.find((it) => it.rel_path === S.lbGalleryPath);
+    const idx = list.findIndex((it) => getGalleryItemKey(it) === S.lbGalleryPath);
+    const item = list[idx] || S.galleryItems.find((it) => getGalleryItemKey(it) === S.lbGalleryPath);
     if (!item) { closeLightbox(); return; }
 
+    const uKey = getGalleryItemKey(item);
+    const srcTag = item.source === "friend_pool" ? "朋友抽卡池(未留档)" : (item.owner_group === "friends" ? "朋友出图" : "我的 ANIMA12");
     $("lbTitle").textContent = `${item.folder} · ${idx >= 0 ? idx + 1 : 1}/${list.length || 1}`;
     const tierTxt = item.tier === "4k" ? "4K" : item.tier === "2k" ? "2K" : "原图";
     $("lbSub").textContent = `${item.width}×${item.height} · ${formatBytes(item.size_bytes)} · ${item.date_str}`;
@@ -6164,8 +8854,8 @@
       const cells = [
         { k: "分辨率", v: `${item.width} × ${item.height}` },
         { k: "画幅 / 档位", v: `${ratioLabel} · ${tierTxt}` },
+        { k: "来源 / 目录", v: `${srcTag} · ${item.folder || "-"}` },
         { k: "文件大小", v: formatBytes(item.size_bytes) },
-        { k: "日期目录", v: item.folder || item.date_str || "-" },
       ];
       const tags = [`文件：${item.filename}`];
       if (meta?.sampler) tags.push(`采样：${meta.sampler}`);
@@ -6178,7 +8868,7 @@
       renderLightboxMetaPanel(cells, tags, promptBody, meta?.positive || "");
     };
 
-    const cachedMeta = S.galleryMetaCache.get(item.rel_path) || null;
+    const cachedMeta = S.galleryMetaCache.get(uKey) || null;
     updateGalMetaPanel(cachedMeta);
 
     const renderActs = (meta) => {
@@ -6232,19 +8922,19 @@
 
     renderActs(cachedMeta);
     if (!cachedMeta) {
-      fetch(`/anima-mobile/api/gallery/meta?path=${encodeURIComponent(item.rel_path)}`, { cache: "no-store" })
+      fetch(`/anima-mobile/api/gallery/meta?source=${encodeURIComponent(item.source || "mine")}&path=${encodeURIComponent(item.rel_path)}`, { cache: "no-store" })
         .then((r) => r.json())
         .then((d) => {
           if (d?.success && d.meta) {
-            S.galleryMetaCache.set(item.rel_path, d.meta);
-            if (S.lbGalleryMode && S.lbGalleryPath === item.rel_path) {
+            S.galleryMetaCache.set(uKey, d.meta);
+            if (S.lbGalleryMode && S.lbGalleryPath === uKey) {
               updateGalMetaPanel(d.meta);
               renderActs(d.meta);
             }
           }
         })
         .catch(() => {
-          if (S.lbGalleryMode && S.lbGalleryPath === item.rel_path) {
+          if (S.lbGalleryMode && S.lbGalleryPath === uKey) {
             updateGalMetaPanel({ positive: "" });
           }
         });
@@ -6850,11 +9540,26 @@
     };
     $("stopBtn").onclick = async () => {
       haptic(14);
-      await apiJson("/anima-mobile/api/interrupt", { method: "POST", body: "{}" });
-      showToast("已发送停止信号");
+      try {
+        const res = await apiJson("/anima-mobile/api/interrupt", { method: "POST", body: "{}" });
+        showToast(res?.message || "已发送停止信号");
+      } catch (err) {
+        showToast("停止失败: " + err.message);
+      }
     };
 
     // 图库交互
+    document.querySelectorAll("#galSourceBar .seg-btn").forEach((b) => {
+      b.onclick = () => {
+        haptic(6);
+        const src = b.dataset.gsrc || "all";
+        S.gallerySource = src;
+        try { localStorage.setItem("anima_m3_gal_source", src); } catch (_) {}
+        S.galleryFolder = "all";
+        S.galleryRenderLimit = 48;
+        renderGallery();
+      };
+    });
     $("galFilterBtn").onclick = () => openBottomSheet("gallery_filter");
     let searchTimer = null;
     $("galSearchInput").oninput = () => {
@@ -6890,7 +9595,11 @@
       b.onclick = () => {
         haptic(6);
         S.craftTab = b.dataset.craft;
-        if (S.craftTab === "prompt" && S.promptSub === "scenes" && !S.scenesData) loadScenes();
+        if (S.craftTab === "prompt") {
+          if (S.promptSub === "scenes" && !S.scenesData) loadScenes();
+          else if (S.promptSub === "outfits") { loadOutfitLibrary(true); if (!S.poolsData) loadPools(); }
+          else if (S.promptSub === "sections" && !S.poolsData) loadPools();
+        }
         renderCraft();
       };
     });
@@ -6899,6 +9608,8 @@
         haptic(6);
         S.promptSub = b.dataset.sub;
         if (S.promptSub === "scenes" && !S.scenesData) loadScenes();
+        else if (S.promptSub === "outfits") { loadOutfitLibrary(true); if (!S.poolsData) loadPools(); }
+        else if (S.promptSub === "sections" && !S.poolsData) loadPools();
         renderCraft();
       };
     });
@@ -6952,40 +9663,61 @@
 
     // 加载初始状态
     const st = await apiJson("/anima-mobile/api/state");
+    S.role = st.role || "admin";
+    S.poolId = st.pool_id || 1;
+    S.permissions = {
+      gallery: true,
+      edit_recipes: true,
+      edit_wardrobe_prefs: true,
+      admin_panel: true,
+      show_lan_urls: true,
+      ...(st.permissions || {}),
+    };
+    S.friendGateway = st.friend_gateway || null;
+    S.maxDrawCount = Number(st.max_draw_count || 16);
     S.config = st.config;
+    if (Array.isArray(st.default_lora_items) && st.default_lora_items.length) {
+      S.defaultLoraItems = st.default_lora_items.map((x) => ({
+        name: String(x.name || ""),
+        strength: Number(x.strength ?? 1.0),
+        clipStrength: Number(x.clipStrength ?? x.strength ?? 1.0),
+      }));
+    }
     S.cards = st.cards || [];
     S.ratios = st.ratios || {};
     S.active = st.active || {};
     S.lanUrls = st.lan_urls || [];
     S.localUrl = st.local_url || "";
     S.listenEnabled = Boolean(st.listen_enabled);
+    if (S.permissions.edit_wardrobe_prefs === false && S.roleWork === "__fav__") {
+      S.roleWork = "__all__";
+    }
+    applyRoleUI();
 
     renderStatus();
     renderSummaryPill();
     renderPool();
     connectWs();
 
-    // 若直达 /anima-mobile/gallery 则切入图库 Tab，否则静默预加载数量徽标
-    if (
-      location.pathname.endsWith("/gallery")
-      || location.pathname.endsWith("/gallery/")
-      || new URLSearchParams(location.search).get("mode") === "gallery"
-      || location.hash === "#gallery"
-    ) {
-      setActiveTab("gallery");
-    } else {
-      fetch("/anima-mobile/api/gallery", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d?.success && Array.isArray(d.items)) {
-            S.galleryItems = d.items;
-            S.galleryFacets = d.facets || S.galleryFacets;
-            S.galleryLoaded = true;
-            $("navGalBadge").textContent = String(d.items.length);
-            $("galSearchInput").placeholder = `搜索 ANIMA12 (${d.items.length}张)...`;
-          }
-        })
-        .catch(() => {});
+    // 仅在拥有图库权限时加载 ANIMA12 图库（访客空间彻底隐藏并跳过请求）
+    if (S.permissions.gallery) {
+      if (
+        location.pathname.endsWith("/gallery")
+        || location.pathname.endsWith("/gallery/")
+        || new URLSearchParams(location.search).get("mode") === "gallery"
+        || location.hash === "#gallery"
+      ) {
+        setActiveTab("gallery");
+      } else {
+        fetch("/anima-mobile/api/gallery?source=all", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.success && Array.isArray(d.items)) {
+              applyGalleryResponse(d);
+            }
+          })
+          .catch(() => {});
+      }
     }
 
     // 并行拉取配方、Wardrobe 预设、角色库与 15 段落
@@ -7003,7 +9735,11 @@
       }),
       fetch("/anima-wardrobe-v6/roll-options", { cache: "no-store" }).then((r) => r.json()).then((d) => {
         if (Array.isArray(d.sections) && d.sections.length) S.sectionsList = d.sections;
+        if (Array.isArray(d.tag_cap_choices) && d.tag_cap_choices.length) S.tagCapChoices = d.tag_cap_choices;
+        if (Array.isArray(d.dry_skin_groups) && d.dry_skin_groups.length) S.drySkinGroups = d.dry_skin_groups;
       }),
+      loadOutfitLibrary(),
+      loadPools(),
       loadScenes(),
     ]).then(() => {
       renderSummaryPill();

@@ -490,7 +490,12 @@ def load_image_tensor(image_path: str):
     return torch.from_numpy(arr)[None, ...]
 
 
-def save_original_to_output(filename: str, subfolder: str = "", file_type: str = "temp") -> dict[str, Any]:
+def save_original_to_output(
+    filename: str,
+    subfolder: str = "",
+    file_type: str = "temp",
+    prefix: str | None = None,
+) -> dict[str, Any]:
     """将池内临时原图无损另存到 output 正式目录（保留 PNG 元数据）。"""
     src_path = resolve_safe_image_path(filename, subfolder, file_type)
     if not src_path or not os.path.isfile(src_path):
@@ -498,7 +503,8 @@ def save_original_to_output(filename: str, subfolder: str = "", file_type: str =
 
     output_base = os.path.abspath(_get_base_dir("output"))
     date_str = datetime.now().strftime("%Y-%m-%d")
-    rel_sub = f"{_SAVE_ORIGINAL_PREFIX}/{date_str}"
+    base_prefix = (prefix or _SAVE_ORIGINAL_PREFIX).strip().replace("\\", "/").strip("/") or _SAVE_ORIGINAL_PREFIX
+    rel_sub = f"{base_prefix}/{date_str}"
     dest_dir = os.path.abspath(os.path.join(output_base, *rel_sub.split("/")))
     os.makedirs(dest_dir, exist_ok=True)
 

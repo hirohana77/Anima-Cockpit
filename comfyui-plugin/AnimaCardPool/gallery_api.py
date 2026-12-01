@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""ANIMA12 输出图库服务端能力：
-1. 增量扫描 output/图片/Anima/ANIMA12 目录，按日期子目录、规格（4K/2K/原图）、画幅比例、前缀分类统计；
+"""ANIMA12 & 朋友出图库服务端能力（仅主人端 :8188 注册暴露，朋友端 :8199 彻底隔离拦截）：
+1. 增量扫描 output/图片/Anima/ANIMA12（主人）、output/图片/Anima/Friends（朋友留档/4K）
+   以及朋友独立抽卡池（pool_id=2）尚未留档的临时图，按目录、规格（4K/2K/原图）、画幅比例、前缀分类统计；
 2. 生成并磁盘缓存轻量化 WebP 缩略图（/anima-mobile/thumb），避免手机端直接加载 15MB+ 4K 原图卡顿/OOM；
 3. 按需解析 PNG 元数据（正向提示词、负向词、LoRA、采样参数），供手机看图器查看与一键复用。
 """
@@ -14,21 +15,23 @@ import logging
 import os
 import re
 import threading
-import time
 from datetime import datetime
 from typing import Any
 
 from aiohttp import web
 from PIL import Image, ImageOps
 
-from .nodes import _get_base_dir
+from .nodes import _get_base_dir, load_shared_pool_cards, resolve_safe_image_path
 
 logger = logging.getLogger(__name__)
 
 _IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif")
-_GALLERY_SUBPATH = ("图片", "Anima", "ANIMA12")
+_GALLERY_SUBPATHS: dict[str, tuple[str, ...]] = {
+    "mine": ("图片", "Anima", "ANIMA12"),
+    "friends": ("图片", "Anima", "Friends"),
+}
 _THUMB_SUBDIR = "anima_gallery_thumbs"
-_INDEX_CACHE_FILE = "_gallery_index.json"
+_INDEX_CACHE_FILE = "_gallery_index_v2.json"
 _GALLERY_LOCK = threading.RLock()
 _INDEX_CACHE: dict[str, tuple[int, int, dict[str, Any]]] = {}
 _DISK_CACHE_LOADED = False
@@ -48,9 +51,9 @@ def _load_disk_index_once() -> None:
             raw = json.load(f)
         if not isinstance(raw, dict):
             return
-        for rel_path, rec in raw.items():
+        for cache_key, rec in raw.items():
             if isinstance(rec, dict) and isinstance(rec.get("entry"), dict):
-                _INDEX_CACHE[rel_path] = (
+                _INDEX_CACHE[cache_key] = (
                     int(rec.get("mtime_ns") or 0),
                     int(rec.get("size") or 0),
                     rec["entry"],
@@ -64,8 +67,8 @@ def _save_disk_index() -> None:
         idx_path = os.path.join(get_thumb_cache_dir(), _INDEX_CACHE_FILE)
         tmp_path = f"{idx_path}.{os.getpid()}.tmp"
         payload = {
-            rel: {"mtime_ns": m_ns, "size": sz, "entry": ent}
-            for rel, (m_ns, sz, ent) in _INDEX_CACHE.items()
+            ck: {"mtime_ns": m_ns, "size": sz, "entry": ent}
+            for ck, (m_ns, sz, ent) in _INDEX_CACHE.items()
         }
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
@@ -74,9 +77,10 @@ def _save_disk_index() -> None:
         pass
 
 
-def get_gallery_root() -> str:
+def get_gallery_root(source: str = "mine") -> str:
+    src = "friends" if str(source or "").strip().lower() == "friends" else "mine"
     out_dir = os.path.abspath(_get_base_dir("output"))
-    return os.path.abspath(os.path.join(out_dir, *_GALLERY_SUBPATH))
+    return os.path.abspath(os.path.join(out_dir, *_GALLERY_SUBPATHS[src]))
 
 
 def get_thumb_cache_dir() -> str:
@@ -86,8 +90,9 @@ def get_thumb_cache_dir() -> str:
     return tdir
 
 
-def resolve_gallery_file(rel_path: str) -> tuple[str | None, str]:
-    """安全解析相对于 ANIMA12 根目录的图片路径，防止路径穿越。"""
+def resolve_gallery_file(rel_path: str, source: str = "mine") -> tuple[str | None, str]:
+    """安全解析指定图库来源的图片路径，防止路径穿越与越权读取。"""
+    src = str(source or "mine").strip().lower()
     raw = str(rel_path or "").replace("\\", "/").strip().lstrip("/")
     if not raw:
         return None, ""
@@ -99,7 +104,27 @@ def resolve_gallery_file(rel_path: str) -> tuple[str | None, str]:
     if ext not in _IMAGE_EXTS:
         return None, ""
 
-    root = get_gallery_root()
+    if src == "friend_pool":
+        if len(parts) != 1:
+            return None, ""
+        fname = parts[0]
+        allowed = fname.startswith("FriendPool_")
+        if not allowed:
+            try:
+                allowed = any(str(c.get("filename") or "") == fname for c in load_shared_pool_cards(2))
+            except Exception:
+                allowed = False
+        if not allowed:
+            return None, ""
+        full = resolve_safe_image_path(fname, "anima_pool", "temp")
+        if not full or not os.path.isfile(full):
+            return None, ""
+        return full, fname
+
+    if src not in _GALLERY_SUBPATHS:
+        return None, ""
+
+    root = get_gallery_root(src)
     if not os.path.isdir(root):
         return None, ""
     full = os.path.abspath(os.path.join(root, *parts))
@@ -144,6 +169,12 @@ def classify_tier(w: int, h: int) -> str:
 def extract_prefix(filename: str) -> str:
     if filename.startswith("Anima_4K"):
         return "Anima_4K"
+    if filename.startswith("Friend_4K"):
+        return "Friend_4K"
+    if filename.startswith("Anima_原图"):
+        return "原图留档"
+    if filename.startswith("FriendPool_"):
+        return "朋友抽卡"
     if filename.startswith("平涂"):
         return "平涂"
     if filename.startswith("4K_"):
@@ -157,18 +188,43 @@ def extract_prefix(filename: str) -> str:
     return (head or "其他")[:16]
 
 
-def scan_gallery() -> dict[str, Any]:
-    root = get_gallery_root()
+def _read_image_dims(fp: str, ext: str) -> tuple[int, int]:
+    w, h = 0, 0
+    try:
+        with Image.open(fp) as im:
+            w, h = im.size
+            if ext in (".jpg", ".jpeg", ".webp"):
+                try:
+                    exif = im.getexif()
+                    if exif and exif.get(274) in (6, 8):
+                        w, h = h, w
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return int(w), int(h)
+
+
+def _scan_output_source(source: str) -> list[dict[str, Any]]:
+    root = get_gallery_root(source)
+    sub_base = list(_GALLERY_SUBPATHS[source])
+    owner_group = "friends" if source == "friends" else "mine"
+    folder_prefix = "朋友" if source == "friends" else ""
+
     if not os.path.isdir(root):
-        return {
-            "root_dir": root,
-            "total": 0,
-            "items": [],
-            "facets": {"folders": [], "tiers": {}, "ratios": {}, "prefixes": []},
-        }
+        with _GALLERY_LOCK:
+            _load_disk_index_once()
+            prefix_key = f"{source}:"
+            stale = [k for k in _INDEX_CACHE if k.startswith(prefix_key)]
+            if stale:
+                for k in stale:
+                    _INDEX_CACHE.pop(k, None)
+                _save_disk_index()
+        return []
 
     items: list[dict[str, Any]] = []
     seen_keys: set[str] = set()
+    prefix_key = f"{source}:"
 
     with _GALLERY_LOCK:
         _load_disk_index_once()
@@ -178,8 +234,11 @@ def scan_gallery() -> dict[str, Any]:
             rel_dir = os.path.relpath(dirpath, root).replace("\\", "/")
             if rel_dir == ".":
                 rel_dir = ""
-            folder_label = rel_dir if rel_dir else "根目录"
-            sub_parts = ["图片", "Anima", "ANIMA12"]
+            if folder_prefix:
+                folder_label = f"{folder_prefix} · {rel_dir}" if rel_dir else f"{folder_prefix} · 根目录"
+            else:
+                folder_label = rel_dir if rel_dir else "根目录"
+            sub_parts = list(sub_base)
             if rel_dir:
                 sub_parts.append(rel_dir)
             subfolder = "/".join(sub_parts)
@@ -197,32 +256,25 @@ def scan_gallery() -> dict[str, Any]:
                     continue
 
                 rel_path = f"{rel_dir}/{fname}" if rel_dir else fname
-                seen_keys.add(rel_path)
+                cache_key = f"{source}:{rel_path}"
+                seen_keys.add(cache_key)
                 mtime_ns = int(getattr(st, "st_mtime_ns", int(st.st_mtime * 1e9)))
                 size_bytes = int(st.st_size)
 
-                cached = _INDEX_CACHE.get(rel_path)
+                cached = _INDEX_CACHE.get(cache_key)
                 if cached and cached[0] == mtime_ns and cached[1] == size_bytes:
-                    items.append(cached[2])
-                    continue
+                    ent = cached[2]
+                    if ent.get("uid") == cache_key and ent.get("owner_group") == owner_group:
+                        items.append(ent)
+                        continue
 
-                w, h = 0, 0
-                try:
-                    with Image.open(fp) as im:
-                        w, h = im.size
-                        if ext in (".jpg", ".jpeg", ".webp"):
-                            try:
-                                exif = im.getexif()
-                                if exif and exif.get(274) in (6, 8):
-                                    w, h = h, w
-                            except Exception:
-                                pass
-                except Exception:
-                    pass
-
+                w, h = _read_image_dims(fp, ext)
                 mtime_ms = int(st.st_mtime * 1000)
                 date_str = datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M")
                 entry = {
+                    "uid": cache_key,
+                    "source": source,
+                    "owner_group": owner_group,
                     "rel_path": rel_path,
                     "filename": fname,
                     "folder": folder_label,
@@ -237,20 +289,94 @@ def scan_gallery() -> dict[str, Any]:
                     "mtime": mtime_ms,
                     "date_str": date_str,
                 }
-                _INDEX_CACHE[rel_path] = (mtime_ns, size_bytes, entry)
+                _INDEX_CACHE[cache_key] = (mtime_ns, size_bytes, entry)
                 cache_dirty = True
                 items.append(entry)
 
         for stale in list(_INDEX_CACHE.keys()):
-            if stale not in seen_keys:
+            if stale.startswith(prefix_key) and stale not in seen_keys:
                 _INDEX_CACHE.pop(stale, None)
                 cache_dirty = True
 
         if cache_dirty:
             _save_disk_index()
 
-    items.sort(key=lambda x: (x["mtime"], x["filename"]), reverse=True)
+    return items
 
+
+def _has_existing_ref(ref: Any) -> bool:
+    if not isinstance(ref, dict):
+        return False
+    fn = str(ref.get("filename") or "").strip()
+    if not fn:
+        return False
+    sub = str(ref.get("subfolder") or "").strip()
+    ft = str(ref.get("type") or "output").strip()
+    fp = resolve_safe_image_path(fn, sub, ft)
+    return bool(fp and os.path.isfile(fp))
+
+
+def _scan_friend_pool_items() -> list[dict[str, Any]]:
+    """补充扫描朋友抽卡池（pool_id=2）中尚未留档/4K 的临时图片，让主人图库直接看到全部朋友出图。"""
+    items: list[dict[str, Any]] = []
+    try:
+        cards = load_shared_pool_cards(2)
+    except Exception:
+        return items
+
+    seen_files: set[str] = set()
+    for card in cards:
+        if not isinstance(card, dict):
+            continue
+        # 若该卡已留档或已 4K 放大并落盘在 Friends 目录，则跳过临时图避免重复
+        if _has_existing_ref(card.get("upscaled_image")) or _has_existing_ref(card.get("saved_original_image")):
+            continue
+        fname = str(card.get("filename") or "").strip()
+        if not fname or fname in seen_files:
+            continue
+        sub = str(card.get("subfolder") or "anima_pool").strip()
+        ftype = str(card.get("type") or "temp").strip()
+        if ftype != "temp":
+            continue
+        fp = resolve_safe_image_path(fname, sub, ftype)
+        if not fp or not os.path.isfile(fp):
+            continue
+        seen_files.add(fname)
+        try:
+            st = os.stat(fp)
+        except OSError:
+            continue
+
+        ext = os.path.splitext(fname)[1].lower()
+        w = int(card.get("width") or 0)
+        h = int(card.get("height") or 0)
+        if w <= 0 or h <= 0:
+            w, h = _read_image_dims(fp, ext)
+
+        mtime_ms = int(st.st_mtime * 1000)
+        date_str = datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M")
+        items.append({
+            "uid": f"friend_pool:{fname}",
+            "source": "friend_pool",
+            "owner_group": "friends",
+            "rel_path": fname,
+            "filename": fname,
+            "folder": "朋友 · 抽卡池(未留档)",
+            "subfolder": sub,
+            "type": "temp",
+            "width": int(w),
+            "height": int(h),
+            "ratio": classify_ratio(w, h),
+            "tier": classify_tier(w, h),
+            "prefix": extract_prefix(fname),
+            "size_bytes": int(st.st_size),
+            "mtime": mtime_ms,
+            "date_str": date_str,
+        })
+    return items
+
+
+def _build_facets(items: list[dict[str, Any]]) -> dict[str, Any]:
     folder_counts: dict[str, int] = {}
     tier_counts: dict[str, int] = {"4k": 0, "2k": 0, "orig": 0}
     ratio_counts: dict[str, int] = {}
@@ -268,7 +394,7 @@ def scan_gallery() -> dict[str, Any]:
 
     folders_sorted = sorted(
         [{"name": k, "count": v} for k, v in folder_counts.items()],
-        key=lambda x: (x["name"] == "根目录", x["name"]),
+        key=lambda x: (x["name"] == "根目录", x["name"].startswith("朋友 ·"), x["name"]),
         reverse=True,
     )
     prefixes_sorted = sorted(
@@ -276,24 +402,52 @@ def scan_gallery() -> dict[str, Any]:
         key=lambda x: x["count"],
         reverse=True,
     )
-
     return {
-        "root_dir": root,
-        "total": len(items),
-        "items": items,
-        "facets": {
-            "folders": folders_sorted,
-            "tiers": tier_counts,
-            "ratios": ratio_counts,
-            "prefixes": prefixes_sorted,
-        },
+        "folders": folders_sorted,
+        "tiers": tier_counts,
+        "ratios": ratio_counts,
+        "prefixes": prefixes_sorted,
     }
 
 
-def _create_thumb_sync(full_path: str, rel_path: str, width: int) -> str:
+def scan_gallery(source: str = "mine") -> dict[str, Any]:
+    src = str(source or "mine").strip().lower()
+    if src not in ("mine", "friends", "all"):
+        src = "mine"
+
+    mine_items = _scan_output_source("mine")
+    friends_items = _scan_output_source("friends") + _scan_friend_pool_items()
+
+    if src == "friends":
+        items = friends_items
+        root = get_gallery_root("friends")
+    elif src == "all":
+        items = mine_items + friends_items
+        root = os.path.dirname(get_gallery_root("mine"))
+    else:
+        items = mine_items
+        root = get_gallery_root("mine")
+
+    items.sort(key=lambda x: (x["mtime"], x["filename"]), reverse=True)
+
+    return {
+        "root_dir": root,
+        "source": src,
+        "total": len(items),
+        "counts": {
+            "mine": len(mine_items),
+            "friends": len(friends_items),
+            "all": len(mine_items) + len(friends_items),
+        },
+        "items": items,
+        "facets": _build_facets(items),
+    }
+
+
+def _create_thumb_sync(full_path: str, cache_key: str, width: int) -> str:
     st = os.stat(full_path)
     mtime_ns = int(getattr(st, "st_mtime_ns", int(st.st_mtime * 1e9)))
-    key_raw = f"{rel_path}|{mtime_ns}|{st.st_size}|{width}".encode("utf-8")
+    key_raw = f"{cache_key}|{mtime_ns}|{st.st_size}|{width}".encode("utf-8")
     digest = hashlib.sha1(key_raw).hexdigest()
 
     cache_dir = get_thumb_cache_dir()
@@ -370,7 +524,7 @@ def _parse_prompt_from_graph(prompt_obj: dict[str, Any], rel_filename: str = "")
 
     # 3. 回退到 CLIPTextEncode / CR Text
     clip_texts: list[str] = []
-    for nid, node in prompt_obj.items():
+    for _nid, node in prompt_obj.items():
         if not isinstance(node, dict):
             continue
         ct = str(node.get("class_type") or "")
@@ -502,18 +656,20 @@ def extract_image_metadata(full_path: str, rel_path: str) -> dict[str, Any]:
 
 def register_gallery_routes(routes: Any) -> None:
     @routes.get("/anima-mobile/api/gallery")
-    async def mobile_gallery_list(_request: web.Request) -> web.Response:
+    async def mobile_gallery_list(request: web.Request) -> web.Response:
+        source = str(request.rel_url.query.get("source") or "mine").strip().lower()
         try:
-            data = await asyncio.to_thread(scan_gallery)
+            data = await asyncio.to_thread(scan_gallery, source)
             return web.json_response({"success": True, **data})
         except Exception as exc:
-            logger.exception("Failed to scan ANIMA12 gallery")
+            logger.exception("Failed to scan gallery (%s)", source)
             return web.json_response({"success": False, "error": str(exc)}, status=500)
 
     @routes.get("/anima-mobile/api/gallery/meta")
     async def mobile_gallery_meta(request: web.Request) -> web.Response:
         rel_path = str(request.rel_url.query.get("path") or "").strip()
-        full_path, norm_rel = resolve_gallery_file(rel_path)
+        source = str(request.rel_url.query.get("source") or "mine").strip().lower()
+        full_path, norm_rel = resolve_gallery_file(rel_path, source)
         if not full_path:
             return web.json_response({"success": False, "error": "图片不存在或路径无效"}, status=404)
         try:
@@ -526,7 +682,8 @@ def register_gallery_routes(routes: Any) -> None:
     @routes.get("/anima-mobile/thumb")
     async def mobile_gallery_thumb(request: web.Request) -> web.Response:
         rel_path = str(request.rel_url.query.get("path") or "").strip()
-        full_path, norm_rel = resolve_gallery_file(rel_path)
+        source = str(request.rel_url.query.get("source") or "mine").strip().lower()
+        full_path, norm_rel = resolve_gallery_file(rel_path, source)
         if not full_path:
             return web.Response(text="Image not found", status=404)
         try:
@@ -534,8 +691,9 @@ def register_gallery_routes(routes: Any) -> None:
         except Exception:
             w = 360
         w = max(180, min(720, w))
+        cache_key = f"{source}:{norm_rel}"
         try:
-            thumb_path = await asyncio.to_thread(_create_thumb_sync, full_path, norm_rel, w)
+            thumb_path = await asyncio.to_thread(_create_thumb_sync, full_path, cache_key, w)
             return web.FileResponse(
                 thumb_path,
                 headers={
@@ -544,5 +702,5 @@ def register_gallery_routes(routes: Any) -> None:
                 },
             )
         except Exception as exc:
-            logger.warning("Thumbnail fallback to original for %s: %s", norm_rel, exc)
+            logger.warning("Thumbnail fallback to original for %s: %s", cache_key, exc)
             return web.FileResponse(full_path, headers={"Cache-Control": "public, max-age=3600"})

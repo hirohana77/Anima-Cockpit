@@ -1,5 +1,6 @@
 # Android build & signing secrets
 android/build/
+android/build_friend/
 *.apk
 *.aab
 *.dex

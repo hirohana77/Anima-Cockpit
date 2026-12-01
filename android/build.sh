@@ -3,7 +3,43 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJ_DIR="${SCRIPT_DIR}"
-BUILD_DIR="${PROJ_DIR}/build"
+
+EDITION="${EDITION:-owner}"
+if [[ "${EDITION}" != "owner" && "${EDITION}" != "friend" ]]; then
+  echo "ERROR: EDITION must be 'owner' or 'friend' (got '${EDITION}')." >&2
+  exit 1
+fi
+
+MANIFEST_VER_CODE="$(grep -oE 'android:versionCode="[0-9]+"' "${PROJ_DIR}/AndroidManifest.xml" | head -n 1 | grep -oE '[0-9]+')"
+MANIFEST_VER_NAME="$(grep -oE 'android:versionName="[^"]+"' "${PROJ_DIR}/AndroidManifest.xml" | head -n 1 | sed -E 's/android:versionName="([^"]+)"/\1/')"
+
+VER_CODE="${VERSION_CODE:-${MANIFEST_VER_CODE:-7}}"
+if [[ "${EDITION}" == "friend" ]]; then
+  IS_FRIEND="true"
+  BUILD_DIR="${PROJ_DIR}/build_friend"
+  APK_FILENAME="AnimaCockpit_Friend.apk"
+  VER_NAME="${VERSION_NAME:-${MANIFEST_VER_NAME:-1.0.6}-friend}"
+  DEFAULT_URL="${DEFAULT_URL:-http://10.126.126.1:8199/anima-mobile}"
+  DEFAULT_PORT="8199"
+  PREF_KEY="friend_server_url"
+  OFFLINE_TITLE='\u672a\u8fde\u4e0a Anima \u670d\u52a1'
+  OFFLINE_HINT='\u8bf7\u786e\u8ba4\u624b\u673a\u7aef\u7ec4\u7f51\u5df2\u5f00\u542f\u8fde\u63a5\uff0c\u4e14\u4e3b\u673a\u7aef\u670d\u52a1\u5728\u7ebf\u3002'
+  SETTINGS_TITLE='Anima \u670b\u53cb\u7248\u8fde\u63a5\u8bbe\u7f6e'
+  SETTINGS_HINT='\u586b\u5165\u670b\u53cb\u4e13\u5c5e\u670d\u52a1\u5730\u5740\uff08\u7559\u7a7a\u4fdd\u5b58\u6062\u590d\u9ed8\u8ba4 '"${DEFAULT_URL}"'\uff09\uff1a'
+else
+  IS_FRIEND="false"
+  BUILD_DIR="${PROJ_DIR}/build"
+  APK_FILENAME="AnimaCockpit.apk"
+  VER_NAME="${VERSION_NAME:-${MANIFEST_VER_NAME:-1.0.6}}"
+  DEFAULT_URL="${DEFAULT_URL:-http://192.168.1.100:8188/anima-mobile}"
+  DEFAULT_PORT="8188"
+  PREF_KEY="server_url"
+  OFFLINE_TITLE='\u672a\u8fde\u4e0a ComfyUI'
+  OFFLINE_HINT='\u8bf7\u786e\u8ba4\u7535\u8111\u7aef ComfyUI \u5df2\u542f\u52a8\u4e14\u5f00\u542f\u5c40\u57df\u7f51\u76d1\u542c\uff08--listen\uff09\uff0c\u624b\u673a\u4e0e\u7535\u8111\u5728\u540c\u4e00 Wi-Fi \u4e0b\u3002'
+  SETTINGS_TITLE='Anima \u9a7e\u9a76\u8231\u8fde\u63a5\u8bbe\u7f6e'
+  SETTINGS_HINT='\u586b\u5165\u7535\u8111\u5c40\u57df\u7f51 IP \u6216\u5b8c\u6574\u5730\u5740\uff08\u5982 192.168.1.100 \u6216 http://192.168.1.100:8188/anima-mobile\uff09\uff1a'
+fi
+
 GEN_DIR="${BUILD_DIR}/gen"
 CLASSES_DIR="${BUILD_DIR}/classes"
 DEX_DIR="${BUILD_DIR}/dex"
@@ -31,20 +67,47 @@ if [[ ! -f "${PLATFORM_JAR}" ]]; then
   PLATFORM_JAR="$(ls -1 "${ANDROID_SDK}"/platforms/android-*/android.jar | sort -V | tail -n 1)"
 fi
 
+echo "Building edition: ${EDITION} (${VER_NAME}, code ${VER_CODE})"
 echo "Using Android SDK: ${ANDROID_SDK}"
 echo "Using Build Tools: ${BT_DIR}"
 echo "Using Platform JAR: ${PLATFORM_JAR}"
 
 rm -rf "${BUILD_DIR}"
-mkdir -p "${GEN_DIR}" "${CLASSES_DIR}" "${DEX_DIR}"
+mkdir -p "${GEN_DIR}/com/anima/cockpit" "${CLASSES_DIR}" "${DEX_DIR}"
 
-echo "[1/6] Compiling resources with aapt2..."
+MANIFEST_OUT="${BUILD_DIR}/AndroidManifest.xml"
+python3 - "${PROJ_DIR}/AndroidManifest.xml" "${MANIFEST_OUT}" "${VER_CODE}" "${VER_NAME}" <<'PY'
+import re, sys
+src, dst, vcode, vname = sys.argv[1:5]
+txt = open(src, "r", encoding="utf-8").read()
+txt = re.sub(r'android:versionCode="[^"]*"', f'android:versionCode="{vcode}"', txt)
+txt = re.sub(r'android:versionName="[^"]*"', f'android:versionName="{vname}"', txt)
+open(dst, "w", encoding="utf-8", newline="\n").write(txt)
+PY
+
+cat > "${GEN_DIR}/com/anima/cockpit/BuildFlavor.java" <<EOF
+package com.anima.cockpit;
+
+final class BuildFlavor {
+    static final boolean IS_FRIEND_EDITION = ${IS_FRIEND};
+    static final String VERSION_NAME = "${VER_NAME}";
+    static final String DEFAULT_URL = "${DEFAULT_URL}";
+    static final int DEFAULT_PORT = ${DEFAULT_PORT};
+    static final String PREF_KEY_SERVER_URL = "${PREF_KEY}";
+    static final String OFFLINE_TITLE = "${OFFLINE_TITLE}";
+    static final String OFFLINE_HINT = "${OFFLINE_HINT}";
+    static final String SETTINGS_TITLE = "${SETTINGS_TITLE}";
+    static final String SETTINGS_HINT = "${SETTINGS_HINT}";
+}
+EOF
+
+echo "[1/6] Compiling resources with aapt2 (${EDITION})..."
 "${BT_DIR}/aapt2" compile --dir "${PROJ_DIR}/res" -o "${BUILD_DIR}/res.zip"
 
 echo "[2/6] Linking APK & generating R.java..."
 "${BT_DIR}/aapt2" link \
   -I "${PLATFORM_JAR}" \
-  --manifest "${PROJ_DIR}/AndroidManifest.xml" \
+  --manifest "${MANIFEST_OUT}" \
   --java "${GEN_DIR}" \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
@@ -88,7 +151,7 @@ if [[ ! -f "${KEYSTORE_PATH}" ]]; then
     -dname "CN=AnimaCockpit, O=Anima, C=CN" >/dev/null 2>&1
 fi
 
-OUT_APK="${OUTPUT_APK_PATH:-${BUILD_DIR}/AnimaCockpit.apk}"
+OUT_APK="${OUTPUT_APK_PATH:-${BUILD_DIR}/${APK_FILENAME}}"
 "${BT_DIR}/apksigner" sign \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
@@ -104,4 +167,4 @@ OUT_APK="${OUTPUT_APK_PATH:-${BUILD_DIR}/AnimaCockpit.apk}"
 "${BT_DIR}/apksigner" verify --verbose "${OUT_APK}"
 
 SIZE_BYTES="$(wc -c < "${OUT_APK}")"
-echo "BUILD_SUCCESS: ${OUT_APK} (${SIZE_BYTES} bytes)"
+echo "BUILD_SUCCESS (${EDITION}): ${OUT_APK} (${SIZE_BYTES} bytes)"

@@ -55,15 +55,16 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
 
     private static final String PREFS_NAME = "anima_cockpit_prefs";
-    private static final String KEY_SERVER_URL = "server_url";
+    private static final String KEY_SERVER_URL = BuildFlavor.PREF_KEY_SERVER_URL;
     private static final String KEY_HAS_SAVED_BARS = "has_saved_bars";
     private static final String KEY_STATUS_COLOR = "status_bar_color";
     private static final String KEY_DARK_STATUS_ICONS = "dark_status_icons";
     private static final String KEY_NAV_COLOR = "nav_bar_color";
     private static final String KEY_DARK_NAV_ICONS = "dark_nav_icons";
 
-    private static final String DEFAULT_URL = "http://192.168.1.100:8188/anima-mobile";
+    private static final String DEFAULT_URL = BuildFlavor.DEFAULT_URL;
     private static final int REQ_STORAGE_PERM = 1001;
+    private static final long CONNECT_TIMEOUT_MS = 12000L;
 
     private static final int LIGHT_STATUS_DEFAULT = Color.parseColor("#F5F7FB");
     private static final int LIGHT_NAV_DEFAULT = Color.parseColor("#FFFFFF");
@@ -75,6 +76,9 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private long lastBackPressMs = 0L;
     private boolean pageHasError = false;
+    private boolean isMainPageLoading = false;
+    private int loadGeneration = 0;
+    private Runnable connectTimeoutTask = null;
     private String pendingDlUrl = null;
     private String pendingDlName = null;
 
@@ -111,6 +115,12 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             showStartupErrorView(t);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        cancelConnectTimeout();
+        super.onDestroy();
     }
 
     @Override
@@ -505,7 +515,7 @@ public class MainActivity extends Activity {
         try {
             String ua = ws.getUserAgentString();
             if (ua != null) {
-                ws.setUserAgentString(ua + " AnimaCockpitAndroid/1.0.5");
+                ws.setUserAgentString(ua + " AnimaCockpitAndroid/" + BuildFlavor.VERSION_NAME);
             }
         } catch (Throwable ignored) {}
 
@@ -522,16 +532,27 @@ public class MainActivity extends Activity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (url != null && !url.startsWith("data:")) {
                     pageHasError = false;
+                    isMainPageLoading = true;
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (url != null && !url.startsWith("data:")) {
+                    isMainPageLoading = false;
+                    cancelConnectTimeout();
                 }
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
+                    isMainPageLoading = false;
+                    cancelConnectTimeout();
                     pageHasError = true;
                     String desc = (error != null && error.getDescription() != null)
                             ? error.getDescription().toString()
-                            : "无法连接到 ComfyUI 服务";
+                            : "无法连接到服务";
                     showOfflinePage(getServerUrl(), desc);
                 }
             }
@@ -655,8 +676,8 @@ public class MainActivity extends Activity {
         }
         Uri uri = Uri.parse(s);
         String path = uri.getPath();
-        if (uri.getPort() == -1 && !s.contains(":8188") && path != null && path.isEmpty()) {
-            s = s + ":8188";
+        if (!s.startsWith("https://") && uri.getPort() == -1 && (path == null || path.isEmpty())) {
+            s = s + ":" + BuildFlavor.DEFAULT_PORT;
         }
         uri = Uri.parse(s);
         path = uri.getPath();
@@ -666,10 +687,40 @@ public class MainActivity extends Activity {
         return s;
     }
 
+    private void cancelConnectTimeout() {
+        if (rootContainer != null && connectTimeoutTask != null) {
+            rootContainer.removeCallbacks(connectTimeoutTask);
+        }
+        connectTimeoutTask = null;
+    }
+
     private void loadCurrentServer() {
         if (webView == null) return;
+        cancelConnectTimeout();
         pageHasError = false;
-        webView.loadUrl(getServerUrl());
+        isMainPageLoading = true;
+        final int gen = ++loadGeneration;
+        final String targetUrl = getServerUrl();
+        webView.loadUrl(targetUrl);
+        if (rootContainer != null) {
+            connectTimeoutTask = new Runnable() {
+                @Override
+                public void run() {
+                    if (gen == loadGeneration && isMainPageLoading && !pageHasError) {
+                        isMainPageLoading = false;
+                        pageHasError = true;
+                        try {
+                            if (webView != null) {
+                                webView.stopLoading();
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                        showOfflinePage(targetUrl, "连接超时（12 秒无响应）");
+                    }
+                }
+            };
+            rootContainer.postDelayed(connectTimeoutTask, CONNECT_TIMEOUT_MS);
+        }
     }
 
     private void showOfflinePage(String url, String reason) {
@@ -697,10 +748,10 @@ public class MainActivity extends Activity {
                 + "button{flex:1;height:42px;border-radius:12px;border:none;background:" + btnBg + ";color:" + text + ";font-size:14px;font-weight:600;}"
                 + "button.pri{background:" + priBg + ";color:" + priText + ";}"
                 + "</style></head><body><div class='box'>"
-                + "<h2>未连上 ComfyUI</h2>"
+                + "<h2>" + escapeHtml(BuildFlavor.OFFLINE_TITLE) + "</h2>"
                 + "<p>目标地址：" + safeUrl + "</p>"
                 + "<p>原因：" + safeReason + "</p>"
-                + "<p>请确认电脑端 ComfyUI 已启动且开启局域网监听（--listen），手机与电脑在同一 Wi-Fi 下。</p>"
+                + "<p>" + escapeHtml(BuildFlavor.OFFLINE_HINT) + "</p>"
                 + "<div class='btns'>"
                 + "<button onclick='AnimaAndroid.openSettings()'>修改地址</button>"
                 + "<button class='pri' onclick='AnimaAndroid.reload()'>重试连接</button>"
@@ -720,7 +771,7 @@ public class MainActivity extends Activity {
         box.setPadding(pad, pad / 2, pad, 0);
 
         TextView hint = new TextView(this);
-        hint.setText("填入电脑局域网 IP 或完整地址（如 192.168.1.100 或 http://192.168.1.100:8188/anima-mobile）：");
+        hint.setText(BuildFlavor.SETTINGS_HINT);
         hint.setTextSize(13f);
         hint.setPadding(0, 0, 0, pad / 2);
 
@@ -734,7 +785,7 @@ public class MainActivity extends Activity {
         box.addView(input);
 
         new AlertDialog.Builder(this, getDialogTheme())
-                .setTitle("Anima 驾驶舱连接设置")
+                .setTitle(BuildFlavor.SETTINGS_TITLE)
                 .setView(box)
                 .setPositiveButton("保存并连接", new DialogInterface.OnClickListener() {
                     @Override
